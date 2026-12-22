@@ -9,16 +9,6 @@ see: dataset.md
 
 This page gets all TVmaze shows into a JSONL file, from the command line or from Python. No API key is necessary.
 
-## Terms
-
-The [TVmaze API page](https://www.tvmaze.com/api#licensing) says:
-
-- "Use of the TVmaze API is licensed by CC BY-SA."
-- "This means the data can freely be used for any purpose, as long as TVmaze is properly credited as source and your usage complies with the ShareAlike provision."
-- "API calls are rate limited to allow at least 20 calls every 10 seconds per IP address."
-
-Credit TVmaze, and share a copy of the data under the same licence.
-
 ## Example
 
 This call reads page 0 of the show index.
@@ -66,7 +56,7 @@ The rows go to `data/tvmaze_shows.jsonl`. A page holds up to 250 shows, and the 
 | `--limit N` | `0` (no limit) | Stop after the page that brings the file to `N` rows |
 | `-v` | off | Debug log |
 
-The default delay is faster than the TVmaze limit, so use `--delay 0.5` ([issue 4](https://github.com/LeMetadatarr/pytvmaze/issues/4)).
+TVmaze allows at least 20 calls every 10 seconds per IP address. The default delay is faster than that, so use `--delay 0.5` ([issue 4](https://github.com/LeMetadatarr/pytvmaze/issues/4)).
 
 ## Python calls
 
@@ -79,7 +69,7 @@ The default delay is faster than the TVmaze limit, so use `--delay 0.5` ([issue 
 
 The harvester saves a checkpoint, `tvmaze_shows_checkpoint.json`, after each page. Run the same command again to continue.
 
-After a complete run, the next run stops with `TypeError` ([harvestkit issue 4](https://github.com/LeMetadatarr/harvestkit/issues/4)). To get the shows that TVmaze added, delete the checkpoint file and run again. The harvester adds no `tvmaze_id` a second time, and it does not update a row that the file holds.
+With harvestkit older than 0.1.3a1, a run after a complete run stops with `TypeError` ([harvestkit issue 4](https://github.com/LeMetadatarr/harvestkit/issues/4)). To get the shows that TVmaze added, delete the checkpoint file and run again. The harvester adds no `tvmaze_id` a second time, and it does not update a row that the file holds.
 
 ## Timeout, proxy and user agent
 
@@ -107,7 +97,7 @@ uv pip install --prerelease=allow ".[hf]"
 python -m harvestkit.publish --name tvmaze_shows --output data --dry-run
 ```
 
-An upload needs `--license`. `--source-name`, `--source-url` and `--attribution` put the source on the dataset card. TVmaze data is licensed CC BY-SA (see [Terms](#terms)):
+An upload needs `--license`. `--source-name`, `--source-url` and `--attribution` put the source on the dataset card. TVmaze data is licensed CC BY-SA:
 
 ```bash
 python -m harvestkit.publish --name tvmaze_shows --output data --license cc-by-sa-4.0 --source-name TVmaze --source-url https://www.tvmaze.com --attribution "Data from TVmaze (https://www.tvmaze.com), licensed under CC BY-SA."
@@ -115,7 +105,7 @@ python -m harvestkit.publish --name tvmaze_shows --output data --license cc-by-s
 
 The command uploads a private dataset to `LeData/media-metadata-tvmaze-shows`. `--repo` sets another repository, and `--public` makes it public.
 
-The publisher changes some types. The ID fields become strings, and `rating_average` loses its decimals ([harvestkit issue 5](https://github.com/LeMetadatarr/harvestkit/issues/5)). Keep the JSONL file if you need the exact ratings.
+The publisher changes the ID fields to strings. With harvestkit older than 0.1.3a1, `rating_average` also loses its decimals ([harvestkit issue 5](https://github.com/LeMetadatarr/harvestkit/issues/5)). Keep the JSONL file if you need the exact ratings.
 
 ---
 [← Query TVmaze](client.md) · [Home](index.md) · [Next →](dataset.md)

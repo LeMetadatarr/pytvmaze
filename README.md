@@ -11,15 +11,7 @@ pytvmaze is a Python client for the [TVmaze API](https://www.tvmaze.com/api). It
 
 The client has no call for episodes, schedules or updates. The `pytvmaze` package on PyPI is a different project, by another author, with its own interface.
 
-## Terms
-
-The [TVmaze API page](https://www.tvmaze.com/api#licensing) says:
-
-- "Use of the TVmaze API is licensed by CC BY-SA."
-- "This means the data can freely be used for any purpose, as long as TVmaze is properly credited as source and your usage complies with the ShareAlike provision."
-- "API calls are rate limited to allow at least 20 calls every 10 seconds per IP address."
-
-Credit TVmaze, and share a copy of the data under the same licence.
+You are responsible for the terms of [TVmaze](https://www.tvmaze.com/api#licensing).
 
 ## Install
 
