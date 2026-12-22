@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2a2](https://github.com/LeMetadatarr/pytvmaze/tree/0.1.2a2) (2026-12-22)
+
+[Full Changelog](https://github.com/LeMetadatarr/pytvmaze/compare/0.1.2a1...0.1.2a2)
+
+**Merged pull requests:**
+
+- docs: README, docs index, navigation and agent hints [\#6](https://github.com/LeMetadatarr/pytvmaze/pull/6) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.2a1](https://github.com/LeMetadatarr/pytvmaze/tree/0.1.2a1) (2026-12-22)
 
 [Full Changelog](https://github.com/LeMetadatarr/pytvmaze/compare/0.1.1a1...0.1.2a1)
