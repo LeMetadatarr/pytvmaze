@@ -3,11 +3,21 @@
 covers: how to harvest the TVmaze show index, resume a run, set HTTP options and read errors
 source: pytvmaze/harvest/__init__.py:main, pytvmaze/harvest/tvmaze_shows.py
 generated: no
-verify: python docs/check_examples.py docs/harvest.md
+verify: python ../.github/scripts/check_examples.py
 see: dataset.md
 -->
 
 This page gets all TVmaze shows into a JSONL file, from the command line or from Python. No API key is necessary.
+
+## Terms
+
+The [TVmaze API page](https://www.tvmaze.com/api#licensing) says:
+
+- "Use of the TVmaze API is licensed by CC BY-SA."
+- "This means the data can freely be used for any purpose, as long as TVmaze is properly credited as source and your usage complies with the ShareAlike provision."
+- "API calls are rate limited to allow at least 20 calls every 10 seconds per IP address."
+
+Credit TVmaze, and share a copy of the data under the same licence.
 
 ## Example
 
@@ -62,7 +72,7 @@ The default delay is faster than the TVmaze limit, so use `--delay 0.5` ([issue 
 
 | Call | Returns |
 | :--- | :--- |
-| `source.run(output_dir, limit=0)` | The number of rows in the data file |
+| `source.run(output_dir, limit=0)` | The number of rows in the data file. `output_dir` is a `pathlib.Path`, and `limit` is keyword-only |
 | `source.fetch(page)` | `(rows, next_page)`. `next_page` is `None` at the end |
 
 ## Resume
@@ -97,7 +107,7 @@ uv pip install --prerelease=allow ".[hf]"
 python -m harvestkit.publish --name tvmaze_shows --output data --dry-run
 ```
 
-Without `--dry-run`, it uploads a private dataset to `LeData/media-metadata-tvmaze-shows`. `--repo` sets another repository, and `--public` makes it public. TVmaze [licenses the API under CC BY-SA](https://www.tvmaze.com/api#licensing): name TVmaze as the source in the dataset card, and use the same license.
+Without `--dry-run`, it uploads a private dataset to `LeData/media-metadata-tvmaze-shows`. `--repo` sets another repository, and `--public` makes it public. The dataset card that the command uploads states `license: cc0-1.0`. harvestkit writes this value for each source. It is wrong for TVmaze data: the licence is CC BY-SA (see [Terms](#terms)). Correct the `license` field on the card after the upload, and do not use `--public` before you do. Name TVmaze as the source on the card.
 
 The publisher changes some types. The ID fields become strings, and `rating_average` loses its decimals ([harvestkit issue 5](https://github.com/LeMetadatarr/harvestkit/issues/5)). Keep the JSONL file if you need the exact ratings.
 

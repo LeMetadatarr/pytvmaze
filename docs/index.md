@@ -3,31 +3,13 @@
 covers: the reading order of the docs and one line for each page
 source: docs/
 generated: no
-verify: python docs/check_examples.py docs/index.md
+verify: diff <(ls docs/*.md | grep -v index.md | xargs -n1 basename | sort) <(grep -o '([a-z0-9-]*\.md)' docs/index.md | tr -d '()' | sort -u)
 see: ../README.md
 -->
 
 pytvmaze gets TV shows from TVmaze, one query at a time or as a whole catalogue.
 
-## Quickstart
-
-```bash
-git clone https://github.com/LeMetadatarr/pytvmaze
-cd pytvmaze
-uv venv
-uv pip install --prerelease=allow .
-```
-
-```python
-from pytvmaze import TVmazeClient
-
-show = TVmazeClient().lookup_by_imdb("tt1553656")
-print(show.name)
-```
-
-```text
-Under the Dome
-```
+To install it and make a first request, see the [quickstart](../README.md#quickstart).
 
 ## Pages
 

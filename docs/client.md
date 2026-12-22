@@ -3,7 +3,7 @@
 covers: the calls of TVmazeClient, what they return, and how errors, limits and the cache work
 source: pytvmaze/client.py, pytvmaze/models.py, pytvmaze/transport.py
 generated: no
-verify: python docs/check_examples.py docs/client.md
+verify: python ../.github/scripts/check_examples.py
 see: harvest.md
 -->
 
@@ -59,7 +59,7 @@ None
 
 ## Models
 
-A value that TVmaze does not give is `None`.
+A value that TVmaze does not give is `None`. `country_code` is an ISO country code.
 
 | Model | Fields |
 | :--- | :--- |

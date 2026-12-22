@@ -3,7 +3,7 @@
 covers: the fields of one row of tvmaze_shows.jsonl
 source: pytvmaze/harvest/tvmaze_shows.py:map_row
 generated: no
-verify: python docs/check_examples.py docs/dataset.md
+verify: python ../.github/scripts/check_examples.py
 see: harvest.md
 -->
 
@@ -15,31 +15,11 @@ The harvester writes one flat JSON object for each show or web series to `<outpu
 from pytvmaze.harvest.tvmaze_shows import TVMazeShowsSource
 
 rows, _ = TVMazeShowsSource().fetch(0)
-print(*rows[0], sep="\n")
+print(rows[0]["network_country"], rows[0]["premiered"], rows[0]["schedule_days"])
 ```
 
 ```text
-tvmaze_id
-name
-type
-language
-genres
-status
-runtime
-average_runtime
-premiered
-ended
-network_name
-network_country
-rating_average
-schedule_time
-schedule_days
-summary
-official_site
-imdb_id
-thetvdb_id
-tvrage_id
-image_medium
+US 2013-06-24 ['Thursday']
 ```
 
 ## Fields
@@ -59,7 +39,7 @@ A field without a value in TVmaze is `null`. The list fields are empty lists.
 | `premiered` | string | First air date, `YYYY-MM-DD` |
 | `ended` | string | Last air date, `YYYY-MM-DD` |
 | `network_name` | string | TV network, or web channel for a web series |
-| `network_country` | string | Country code of that network |
+| `network_country` | string | ISO country code of that network |
 | `rating_average` | number | Average user rating |
 | `schedule_time` | string | Air time |
 | `schedule_days` | list of strings | Air days |

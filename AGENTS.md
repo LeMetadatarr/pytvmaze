@@ -12,16 +12,20 @@ Python client for the TVmaze API, and a bulk harvester of the show index on the 
 | `pytvmaze/harvest/tvmaze_shows.py` | Show index harvester |
 | `pytvmaze/harvest/__init__.py` | The `pytvmaze-harvest` command |
 | `tests/` | Client and row schema tests, offline |
-| `docs/check_examples.py` | Runs the examples of the docs on `docs/fixtures/responses.json` |
+| `docs/fixtures/` | Recorded or made-up responses for the examples of the docs |
 
 ## Commands
 
 ```bash
 uv venv
+source .venv/bin/activate
 uv pip install --prerelease=allow -e ".[test]"
 pytest tests/ -q
-python docs/check_examples.py README.md docs/*.md
+git clone https://github.com/LeMetadatarr/.github ../.github  # once
+python ../.github/scripts/check_examples.py
 ```
+
+The examples of the README and `docs/` are checked by the shared checker in [LeMetadatarr/.github](https://github.com/LeMetadatarr/.github). CI calls it in `.github/workflows/docs.yml`. It answers requests from `docs/fixtures/responses.json`.
 
 ## Rules
 
