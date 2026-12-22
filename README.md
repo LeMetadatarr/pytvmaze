@@ -1,43 +1,46 @@
 # pytvmaze
+<!-- agent-hint
+covers: what pytvmaze is, how to install it and one first request
+source: pytvmaze/client.py, pytvmaze/harvest/tvmaze_shows.py, pyproject.toml
+generated: no
+verify: python docs/check_examples.py README.md
+see: docs/index.md
+-->
 
-TVmaze show catalog bulk harvester grouped onto the
-[harvestkit](https://github.com/LeMetadatarr/harvestkit) resumable-harvest
-engine. Extracted from [metadatarr](https://github.com/TigreGotico/metadatarr)'s
-scraper collection into its own standalone package.
-
-Also ships a real-time query client (`from pytvmaze import TVmazeClient`) alongside the bulk harvester.
-
-## Sources
-
-| Scraper | Registry name | Source |
-| --- | --- | --- |
-| `tvmaze_shows` | `tvmaze_shows` | TVmaze `/shows`, paginated (free, no auth) |
+pytvmaze is a Python client for the [TVmaze API](https://www.tvmaze.com/api). It searches shows and people, reads seasons and casts, and harvests the whole show index into a JSONL file. The API needs no key, and TVmaze licenses its use under CC BY-SA.
 
 ## Install
 
-```bash
-pip install pytvmaze
-# or, for the HuggingFace publisher (via harvestkit):
-pip install "pytvmaze[hf]"
-# or, for Cloudflare-guarded sources:
-pip install "pytvmaze[stealth]"
-```
-
-## Usage
+Install from a clone. The `pytvmaze` package on PyPI is a different project.
 
 ```bash
-# list every registered scraper
-pytvmaze-harvest --list
-
-# harvest the source (resumable — safe to Ctrl-C and rerun)
-pytvmaze-harvest tvmaze_shows --output ~/.cache/metadatarr/scrapers/
+git clone https://github.com/LeMetadatarr/pytvmaze
+cd pytvmaze
+uv venv
+uv pip install --prerelease=allow .
 ```
 
-Every scraper is a `harvestkit.engine.Source` subclass: checkpoint/dedup/
-pagination/throttle are handled by the shared engine, each module only
-answers `initial_cursor()` and `fetch(cursor)`. See
-[harvestkit](https://github.com/LeMetadatarr/harvestkit) for the full engine
-API.
+## Quickstart
+
+```python
+from pytvmaze import TVmazeClient
+
+show = TVmazeClient().singlesearch("under the dome")
+print(show.name, show.premiered, show.network.name)
+```
+
+```text
+Under the Dome 2013-06-24 CBS
+```
+
+## Documentation
+
+| Page | What you get there |
+| :--- | :--- |
+| [Documentation index](docs/index.md) | The reading order |
+| [Query TVmaze](docs/client.md) | Each client call, its result, errors, rate limit and cache |
+| [Run a harvest](docs/harvest.md) | Commands, options, resume, errors |
+| [Dataset fields](docs/dataset.md) | The fields of each harvested row |
 
 ## License
 
