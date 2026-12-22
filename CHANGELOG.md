@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.2a1](https://github.com/LeMetadatarr/pytvmaze/tree/0.1.2a1) (2026-12-22)
+
+[Full Changelog](https://github.com/LeMetadatarr/pytvmaze/compare/0.1.1a1...0.1.2a1)
+
+**Merged pull requests:**
+
+- fix\(ci\): keep PyPI publishing off and use the shared workflows [\#7](https://github.com/LeMetadatarr/pytvmaze/pull/7) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.1a1](https://github.com/LeMetadatarr/pytvmaze/tree/0.1.1a1) (2026-12-20)
+
+[Full Changelog](https://github.com/LeMetadatarr/pytvmaze/compare/0.1.0a2...0.1.1a1)
+
+**Merged pull requests:**
+
+- fix\(deps\): floor datasets at 4 in the hf extra [\#2](https://github.com/LeMetadatarr/pytvmaze/pull/2) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.0a2](https://github.com/LeMetadatarr/pytvmaze/tree/0.1.0a2) (2026-08-14)
 
 [Full Changelog](https://github.com/LeMetadatarr/pytvmaze/compare/660eb0da505ab1c90632f5811d384af61c45e9a3...0.1.0a2)
