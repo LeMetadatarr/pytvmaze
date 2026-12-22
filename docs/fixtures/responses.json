@@ -1,0 +1,587 @@
+[
+ {
+  "url": "https://api.tvmaze.com/singlesearch/shows",
+  "query": {
+   "q": "under the dome"
+  },
+  "status": 200,
+  "body": {
+   "id": 1,
+   "url": "https://www.tvmaze.com/shows/1/under-the-dome",
+   "name": "Under the Dome",
+   "type": "Scripted",
+   "language": "English",
+   "genres": [
+    "Drama",
+    "Science-Fiction",
+    "Thriller"
+   ],
+   "status": "Ended",
+   "runtime": 60,
+   "averageRuntime": 60,
+   "premiered": "2013-06-24",
+   "ended": "2015-09-10",
+   "officialSite": "http://www.cbs.com/shows/under-the-dome/",
+   "schedule": {
+    "time": "22:00",
+    "days": [
+     "Thursday"
+    ]
+   },
+   "rating": {
+    "average": 6.6
+   },
+   "weight": 100,
+   "network": {
+    "id": 2,
+    "name": "CBS",
+    "country": {
+     "name": "United States",
+     "code": "US",
+     "timezone": "America/New_York"
+    },
+    "officialSite": "https://www.cbs.com/"
+   },
+   "webChannel": null,
+   "dvdCountry": null,
+   "externals": {
+    "tvrage": 25988,
+    "thetvdb": 264492,
+    "imdb": "tt1553656"
+   },
+   "image": {
+    "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/610/1525272.jpg",
+    "original": "https://static.tvmaze.com/uploads/images/original_untouched/610/1525272.jpg"
+   },
+   "summary": "<p><b>Under the Dome</b> is the story of a small town that is suddenly and inexplicably sealed off from the rest of the world by an enormous transparent dome. The town's inhabitants must deal with surviving the post-apocalyptic conditions while searching for answers about the dome, where it came from and if and when it will go away.</p>",
+   "updated": 1789071819,
+   "_links": {
+    "self": {
+     "href": "https://api.tvmaze.com/shows/1"
+    },
+    "previousepisode": {
+     "href": "https://api.tvmaze.com/episodes/185054",
+     "name": "The Enemy Within"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://api.tvmaze.com/search/shows",
+  "query": {
+   "q": "dome"
+  },
+  "status": 200,
+  "body": [
+   {
+    "score": 0.6706977,
+    "show": {
+     "id": 22874,
+     "url": "https://www.tvmaze.com/shows/22874/sugar-dome",
+     "name": "Sugar Dome",
+     "type": "Reality",
+     "language": "English",
+     "genres": [
+      "Food"
+     ],
+     "status": "Ended",
+     "runtime": 60,
+     "averageRuntime": 60,
+     "premiered": "2012-11-25",
+     "ended": "2013-03-02",
+     "officialSite": "http://www.foodnetwork.com/shows/sugar-dome.html",
+     "schedule": {
+      "time": "",
+      "days": [
+       "Sunday"
+      ]
+     },
+     "rating": {
+      "average": null
+     },
+     "weight": 72,
+     "network": {
+      "id": 81,
+      "name": "Food Network",
+      "country": {
+       "name": "United States",
+       "code": "US",
+       "timezone": "America/New_York"
+      },
+      "officialSite": "https://www.foodnetwork.com/"
+     },
+     "webChannel": null,
+     "dvdCountry": null,
+     "externals": {
+      "tvrage": null,
+      "thetvdb": 264695,
+      "imdb": "tt2464466"
+     },
+     "image": {
+      "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/360/900715.jpg",
+      "original": "https://static.tvmaze.com/uploads/images/original_untouched/360/900715.jpg"
+     },
+     "summary": "<p>Artist of all types team up for a one-of-a-kind competition to create the most jaw-dropping displays on earth in <b>Sugar Dome</b>. Each week, three teams comprised of artists from completely different disciplines enter the Sugar Dome to battle it out and create never-before-seen, food art masterpieces. Cake designers and sugar artists team up with professional fruit carvers, graffiti artists, sand sculptors and more for a delicious rollercoaster ride to compete for the champion title and a $15,000 prize.</p>",
+     "updated": 1632559162,
+     "_links": {
+      "self": {
+       "href": "https://api.tvmaze.com/shows/22874"
+      },
+      "previousepisode": {
+       "href": "https://api.tvmaze.com/episodes/989183",
+       "name": "Dangers of the Deep"
+      }
+     }
+    }
+   },
+   {
+    "score": 0.648753,
+    "show": {
+     "id": 15707,
+     "url": "https://www.tvmaze.com/shows/15707/battle-dome",
+     "name": "Battle Dome",
+     "type": "Game Show",
+     "language": "English",
+     "genres": [],
+     "status": "Ended",
+     "runtime": 60,
+     "averageRuntime": 60,
+     "premiered": "1999-09-18",
+     "ended": "1999-09-18",
+     "officialSite": null,
+     "schedule": {
+      "time": "",
+      "days": []
+     },
+     "rating": {
+      "average": null
+     },
+     "weight": 49,
+     "network": {
+      "id": 70,
+      "name": "UPN",
+      "country": {
+       "name": "United States",
+       "code": "US",
+       "timezone": "America/New_York"
+      },
+      "officialSite": null
+     },
+     "webChannel": null,
+     "dvdCountry": null,
+     "externals": {
+      "tvrage": null,
+      "thetvdb": 78303,
+      "imdb": "tt0233032"
+     },
+     "image": null,
+     "summary": "<p><b>Battle Dome</b> was a syndicated American television series that aired from September 1999 to April 2001. It combined elements of <i>American Gladiators</i> – inspired athletic competition with scripted antics more reminiscent of professional wrestling. Recurring character-athletes known as \"Warriors\" competed against weekly contestants in a variety of physically demanding (and sometimes dangerous) events. The series was filmed at the Los Angeles Sports Arena and produced by Columbia TriStar Television.</p>",
+     "updated": 1704793754,
+     "_links": {
+      "self": {
+       "href": "https://api.tvmaze.com/shows/15707"
+      },
+      "previousepisode": {
+       "href": "https://api.tvmaze.com/episodes/711927",
+       "name": "Unknown"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "url": "https://api.tvmaze.com/shows/1/seasons",
+  "query": null,
+  "status": 200,
+  "body": [
+   {
+    "id": 1,
+    "url": "https://www.tvmaze.com/seasons/1/under-the-dome-season-1",
+    "number": 1,
+    "name": "",
+    "episodeOrder": 13,
+    "premiereDate": "2013-06-24",
+    "endDate": "2013-09-16",
+    "network": {
+     "id": 2,
+     "name": "CBS",
+     "country": {
+      "name": "United States",
+      "code": "US",
+      "timezone": "America/New_York"
+     },
+     "officialSite": "https://www.cbs.com/"
+    },
+    "webChannel": null,
+    "image": {
+     "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/24/60941.jpg",
+     "original": "https://static.tvmaze.com/uploads/images/original_untouched/24/60941.jpg"
+    },
+    "summary": "",
+    "_links": {
+     "self": {
+      "href": "https://api.tvmaze.com/seasons/1"
+     }
+    }
+   },
+   {
+    "id": 2,
+    "url": "https://www.tvmaze.com/seasons/2/under-the-dome-season-2",
+    "number": 2,
+    "name": "",
+    "episodeOrder": 13,
+    "premiereDate": "2014-06-30",
+    "endDate": "2014-09-22",
+    "network": {
+     "id": 2,
+     "name": "CBS",
+     "country": {
+      "name": "United States",
+      "code": "US",
+      "timezone": "America/New_York"
+     },
+     "officialSite": "https://www.cbs.com/"
+    },
+    "webChannel": null,
+    "image": {
+     "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/24/60942.jpg",
+     "original": "https://static.tvmaze.com/uploads/images/original_untouched/24/60942.jpg"
+    },
+    "summary": "",
+    "_links": {
+     "self": {
+      "href": "https://api.tvmaze.com/seasons/2"
+     }
+    }
+   },
+   {
+    "id": 6233,
+    "url": "https://www.tvmaze.com/seasons/6233/under-the-dome-season-3",
+    "number": 3,
+    "name": "",
+    "episodeOrder": 13,
+    "premiereDate": "2015-06-25",
+    "endDate": "2015-09-10",
+    "network": {
+     "id": 2,
+     "name": "CBS",
+     "country": {
+      "name": "United States",
+      "code": "US",
+      "timezone": "America/New_York"
+     },
+     "officialSite": "https://www.cbs.com/"
+    },
+    "webChannel": null,
+    "image": {
+     "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/182/457332.jpg",
+     "original": "https://static.tvmaze.com/uploads/images/original_untouched/182/457332.jpg"
+    },
+    "summary": "",
+    "_links": {
+     "self": {
+      "href": "https://api.tvmaze.com/seasons/6233"
+     }
+    }
+   }
+  ]
+ },
+ {
+  "url": "https://api.tvmaze.com/shows/1/cast",
+  "query": null,
+  "status": 200,
+  "body": [
+   {
+    "person": {
+     "id": 1,
+     "url": "https://www.tvmaze.com/people/1/mike-vogel",
+     "name": "Mike Vogel",
+     "country": {
+      "name": "United States",
+      "code": "US",
+      "timezone": "America/New_York"
+     },
+     "birthday": "1979-07-17",
+     "deathday": null,
+     "gender": "Male",
+     "image": {
+      "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/0/1815.jpg",
+      "original": "https://static.tvmaze.com/uploads/images/original_untouched/0/1815.jpg"
+     },
+     "updated": 1797455039,
+     "_links": {
+      "self": {
+       "href": "https://api.tvmaze.com/people/1"
+      }
+     }
+    },
+    "character": {
+     "id": 1,
+     "url": "https://www.tvmaze.com/characters/1/under-the-dome-dale-barbie-barbara",
+     "name": "Dale \"Barbie\" Barbara",
+     "image": {
+      "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/0/3.jpg",
+      "original": "https://static.tvmaze.com/uploads/images/original_untouched/0/3.jpg"
+     },
+     "_links": {
+      "self": {
+       "href": "https://api.tvmaze.com/characters/1"
+      }
+     }
+    },
+    "self": false,
+    "voice": false
+   },
+   {
+    "person": {
+     "id": 2,
+     "url": "https://www.tvmaze.com/people/2/rachelle-lefevre",
+     "name": "Rachelle Lefevre",
+     "country": {
+      "name": "Canada",
+      "code": "CA",
+      "timezone": "America/Toronto"
+     },
+     "birthday": "1979-02-01",
+     "deathday": null,
+     "gender": "Female",
+     "image": {
+      "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/82/207417.jpg",
+      "original": "https://static.tvmaze.com/uploads/images/original_untouched/82/207417.jpg"
+     },
+     "updated": 1792944144,
+     "_links": {
+      "self": {
+       "href": "https://api.tvmaze.com/people/2"
+      }
+     }
+    },
+    "character": {
+     "id": 2,
+     "url": "https://www.tvmaze.com/characters/2/under-the-dome-julia-shumway",
+     "name": "Julia Shumway",
+     "image": {
+      "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/0/6.jpg",
+      "original": "https://static.tvmaze.com/uploads/images/original_untouched/0/6.jpg"
+     },
+     "_links": {
+      "self": {
+       "href": "https://api.tvmaze.com/characters/2"
+      }
+     }
+    },
+    "self": false,
+    "voice": false
+   }
+  ]
+ },
+ {
+  "url": "https://api.tvmaze.com/search/people",
+  "query": {
+   "q": "mike vogel"
+  },
+  "status": 200,
+  "body": [
+   {
+    "score": 1,
+    "person": {
+     "id": 1,
+     "url": "https://www.tvmaze.com/people/1/mike-vogel",
+     "name": "Mike Vogel",
+     "country": {
+      "name": "United States",
+      "code": "US",
+      "timezone": "America/New_York"
+     },
+     "birthday": "1979-07-17",
+     "deathday": null,
+     "gender": "Male",
+     "image": {
+      "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/0/1815.jpg",
+      "original": "https://static.tvmaze.com/uploads/images/original_untouched/0/1815.jpg"
+     },
+     "updated": 1797455039,
+     "_links": {
+      "self": {
+       "href": "https://api.tvmaze.com/people/1"
+      }
+     }
+    }
+   },
+   {
+    "score": 0.31,
+    "person": {
+     "id": 443574,
+     "url": "https://www.tvmaze.com/people/443574/mieke-vogels",
+     "name": "Mieke Vogels",
+     "country": {
+      "name": "Belgium",
+      "code": "BE",
+      "timezone": "Europe/Brussels"
+     },
+     "birthday": "1954-04-10",
+     "deathday": null,
+     "gender": "Female",
+     "image": {
+      "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/644/1612225.jpg",
+      "original": "https://static.tvmaze.com/uploads/images/original_untouched/644/1612225.jpg"
+     },
+     "updated": 1791386340,
+     "_links": {
+      "self": {
+       "href": "https://api.tvmaze.com/people/443574"
+      }
+     }
+    }
+   }
+  ]
+ },
+ {
+  "url": "https://api.tvmaze.com/lookup/shows",
+  "query": {
+   "imdb": "tt1553656"
+  },
+  "status": 200,
+  "body": {
+   "id": 1,
+   "url": "https://www.tvmaze.com/shows/1/under-the-dome",
+   "name": "Under the Dome",
+   "type": "Scripted",
+   "language": "English",
+   "genres": [
+    "Drama",
+    "Science-Fiction",
+    "Thriller"
+   ],
+   "status": "Ended",
+   "runtime": 60,
+   "averageRuntime": 60,
+   "premiered": "2013-06-24",
+   "ended": "2015-09-10",
+   "officialSite": "http://www.cbs.com/shows/under-the-dome/",
+   "schedule": {
+    "time": "22:00",
+    "days": [
+     "Thursday"
+    ]
+   },
+   "rating": {
+    "average": 6.6
+   },
+   "weight": 100,
+   "network": {
+    "id": 2,
+    "name": "CBS",
+    "country": {
+     "name": "United States",
+     "code": "US",
+     "timezone": "America/New_York"
+    },
+    "officialSite": "https://www.cbs.com/"
+   },
+   "webChannel": null,
+   "dvdCountry": null,
+   "externals": {
+    "tvrage": 25988,
+    "thetvdb": 264492,
+    "imdb": "tt1553656"
+   },
+   "image": {
+    "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/610/1525272.jpg",
+    "original": "https://static.tvmaze.com/uploads/images/original_untouched/610/1525272.jpg"
+   },
+   "summary": "<p><b>Under the Dome</b> is the story of a small town that is suddenly and inexplicably sealed off from the rest of the world by an enormous transparent dome. The town's inhabitants must deal with surviving the post-apocalyptic conditions while searching for answers about the dome, where it came from and if and when it will go away.</p>",
+   "updated": 1789071819,
+   "_links": {
+    "self": {
+     "href": "https://api.tvmaze.com/shows/1"
+    },
+    "previousepisode": {
+     "href": "https://api.tvmaze.com/episodes/185054",
+     "name": "The Enemy Within"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://api.tvmaze.com/shows/999999999",
+  "query": null,
+  "status": 404,
+  "body": {
+   "name": "Not Found",
+   "message": "",
+   "code": 0,
+   "status": 404
+  }
+ },
+ {
+  "url": "https://api.tvmaze.com/shows",
+  "query": {
+   "page": 0
+  },
+  "status": 200,
+  "body": [
+   {
+    "id": 1,
+    "url": "https://www.tvmaze.com/shows/1/under-the-dome",
+    "name": "Under the Dome",
+    "type": "Scripted",
+    "language": "English",
+    "genres": [
+     "Drama",
+     "Science-Fiction",
+     "Thriller"
+    ],
+    "status": "Ended",
+    "runtime": 60,
+    "averageRuntime": 60,
+    "premiered": "2013-06-24",
+    "ended": "2015-09-10",
+    "officialSite": "http://www.cbs.com/shows/under-the-dome/",
+    "schedule": {
+     "time": "22:00",
+     "days": [
+      "Thursday"
+     ]
+    },
+    "rating": {
+     "average": 6.6
+    },
+    "weight": 100,
+    "network": {
+     "id": 2,
+     "name": "CBS",
+     "country": {
+      "name": "United States",
+      "code": "US",
+      "timezone": "America/New_York"
+     },
+     "officialSite": "https://www.cbs.com/"
+    },
+    "webChannel": null,
+    "dvdCountry": null,
+    "externals": {
+     "tvrage": 25988,
+     "thetvdb": 264492,
+     "imdb": "tt1553656"
+    },
+    "image": {
+     "medium": "https://static.tvmaze.com/uploads/images/medium_portrait/610/1525272.jpg",
+     "original": "https://static.tvmaze.com/uploads/images/original_untouched/610/1525272.jpg"
+    },
+    "summary": "<p><b>Under the Dome</b> is the story of a small town that is suddenly and inexplicably sealed off from the rest of the world by an enormous transparent dome. The town's inhabitants must deal with surviving the post-apocalyptic conditions while searching for answers about the dome, where it came from and if and when it will go away.</p>",
+    "updated": 1789071819,
+    "_links": {
+     "self": {
+      "href": "https://api.tvmaze.com/shows/1"
+     },
+     "previousepisode": {
+      "href": "https://api.tvmaze.com/episodes/185054",
+      "name": "The Enemy Within"
+     }
+    }
+   }
+  ]
+ }
+]
