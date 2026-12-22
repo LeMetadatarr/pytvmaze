@@ -107,7 +107,13 @@ uv pip install --prerelease=allow ".[hf]"
 python -m harvestkit.publish --name tvmaze_shows --output data --dry-run
 ```
 
-Without `--dry-run`, it uploads a private dataset to `LeData/media-metadata-tvmaze-shows`. `--repo` sets another repository, and `--public` makes it public. The dataset card that the command uploads states `license: cc0-1.0`. harvestkit writes this value for each source. It is wrong for TVmaze data: the licence is CC BY-SA (see [Terms](#terms)). Correct the `license` field on the card after the upload, and do not use `--public` before you do. Name TVmaze as the source on the card.
+An upload needs `--license`. `--source-name`, `--source-url` and `--attribution` put the source on the dataset card. TVmaze data is licensed CC BY-SA (see [Terms](#terms)):
+
+```bash
+python -m harvestkit.publish --name tvmaze_shows --output data --license cc-by-sa-4.0 --source-name TVmaze --source-url https://www.tvmaze.com --attribution "Data from TVmaze (https://www.tvmaze.com), licensed under CC BY-SA."
+```
+
+The command uploads a private dataset to `LeData/media-metadata-tvmaze-shows`. `--repo` sets another repository, and `--public` makes it public.
 
 The publisher changes some types. The ID fields become strings, and `rating_average` loses its decimals ([harvestkit issue 5](https://github.com/LeMetadatarr/harvestkit/issues/5)). Keep the JSONL file if you need the exact ratings.
 
