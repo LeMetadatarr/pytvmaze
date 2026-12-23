@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.5a1](https://github.com/LeMetadatarr/pytvmaze/tree/1.0.5a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/pytvmaze/compare/1.0.4a1...1.0.5a1)
+
+**Merged pull requests:**
+
+- fix: require harvestkit 0.4.1a1 [\#19](https://github.com/LeMetadatarr/pytvmaze/pull/19) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.4a1](https://github.com/LeMetadatarr/pytvmaze/tree/1.0.4a1) (2026-12-23)
 
 [Full Changelog](https://github.com/LeMetadatarr/pytvmaze/compare/1.0.3a1...1.0.4a1)
