@@ -262,7 +262,8 @@ def test_a_malformed_address_or_header_is_no_outage(error):
     raised = error("bad")
     with pytest.raises(error) as err:
         client(raised).get_show(1)
-    assert err.value is raised
+    assert isinstance(err.value, TVmazeError) and not isinstance(err.value, Unavailable)
+    assert str(err.value) == f"GET /shows/1: {error.__name__}"
 
 
 def test_a_retry_after_that_is_no_number():
