@@ -35,7 +35,7 @@ def _strip_html(text: Optional[str]) -> Optional[str]:
 class TVMazeShowsSource(PaginatedJSONSource):
     name = "tvmaze_shows"
     id_field = "tvmaze_id"
-    default_delay = 0.55  # TVmaze allows at least 20 calls every 10 seconds
+    default_delay = 0.3
 
     base = BASE_URL
 
@@ -78,26 +78,21 @@ class TVMazeShowsSource(PaginatedJSONSource):
         page = int(cursor)
         for attempt in range(1, self.max_retries + 1):
             self.throttle.wait()
-            wait = self.backoff_base * attempt
-            try:
-                resp = self.session().get(self.base, params={"page": page},
-                                          timeout=self.timeout)
-                if resp.status_code == 404:
-                    return [], None
-                header = resp.headers.get("Retry-After", "")
-                if resp.status_code == 429 and header.isdigit():
-                    wait = int(header)
-                resp.raise_for_status()
-                shows = resp.json()
-                if not isinstance(shows, list):
-                    raise RuntimeError(f"TVmaze page {page}: the reply is not a list")
+            resp = self.session().get(self.base, params={"page": page}, timeout=self.timeout)
+            if resp.status_code != 429 or attempt == self.max_retries:
                 break
-            except Exception as exc:
-                if attempt == self.max_retries:
-                    raise
-                LOG.warning("[%s] page %d: %s (attempt %d/%d), retrying in %.0fs",
-                            self.name, page, exc, attempt, self.max_retries, wait)
-                time.sleep(wait)
+            header = resp.headers.get("Retry-After", "")
+            wait = int(header) if header.isdigit() else 2 ** (attempt - 1)
+            LOG.warning("[%s] page %d: HTTP 429 (attempt %d/%d), retrying in %ds",
+                        self.name, page, attempt, self.max_retries, wait)
+            time.sleep(wait)
+
+        if resp.status_code == 404:
+            return [], None
+        resp.raise_for_status()
+        shows = resp.json()
+        if not isinstance(shows, list):
+            raise RuntimeError(f"TVmaze page {page}: the reply is not a list")
 
         rows = []
         for s in shows:

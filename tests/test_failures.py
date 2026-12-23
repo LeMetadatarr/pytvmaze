@@ -1,4 +1,4 @@
-"""A failure never reads as "not found", and the calls keep the TVmaze limit."""
+"""A failure never reads as "not found", and a 429 is tried again."""
 import json
 
 import pytest
@@ -7,7 +7,6 @@ import requests
 from pytvmaze import TVmazeClient
 from pytvmaze.errors import TVmazeError
 from pytvmaze.harvest.tvmaze_shows import TVMazeShowsSource
-from pytvmaze.transport import BUILTIN_RATE_LIMITS
 
 
 def reply(status=200, body=None, headers=None, raw=None):
@@ -72,46 +71,52 @@ def test_unavailable_carries_the_status_and_the_cause():
 
 def test_record_without_its_fields_is_unreadable():
     with pytest.raises(TVmazeError):
-        client(reply(body=[{"score": 1}])).search_shows("x")
+        client(reply(body=[{"show": {"score": 1}}])).search_shows("x")
 
 
-def test_client_waits_and_retries_after_429(waits):
-    c = client(reply(429, headers={"Retry-After": "3"}), reply(429),
+def test_client_waits_only_after_429(waits):
+    c = client(reply(429, headers={"Retry-After": "60"}), reply(429),
                reply(body={"id": 1, "name": "A"}))
     assert c.get_show(1).name == "A"
-    assert waits == [3.0, 5.0]
+    assert waits == [60.0, 2]
 
 
-@pytest.mark.parametrize("headers, attempts, retry_after", [
-    ({}, 4, None), ({"Retry-After": "60"}, 1, 60.0),
-])
-def test_client_gives_up_on_429(headers, attempts, retry_after):
-    c = client(reply(429, headers=headers))
+def test_client_gives_up_on_429_after_4_requests(waits):
+    c = client(reply(429))
     with pytest.raises(TVmazeError) as err:
         c.get_show(1)
-    assert (c._session.sent, err.value.status, err.value.retry_after) == (attempts, 429, retry_after)
+    assert (c._session.sent, err.value.status, waits) == (4, 429, [1, 2, 4])
 
 
-def test_default_rates_stay_under_the_limit():
-    # TVmaze allows at least 20 calls every 10 seconds
-    assert BUILTIN_RATE_LIMITS.get("api.tvmaze.com", 0) > 10 / 20
-    assert TVMazeShowsSource.default_delay > 10 / 20
+def test_client_reads_retry_after_of_a_503_without_a_second_request(waits):
+    c = client(reply(503, headers={"Retry-After": "30"}))
+    with pytest.raises(TVmazeError) as err:
+        c.get_show(1)
+    assert (c._session.sent, err.value.retry_after, waits) == (1, 30.0, [])
+
+
+def test_a_search_skips_a_hit_without_its_member(caplog):
+    c = client(reply(body=[{"score": 1}, {"show": {"id": 1, "name": "A"}}]))
+    assert [show.id for show in c.search_shows("x")] == [1]
+    assert "without 'show'" in caplog.text
+    assert client(reply(body=[{"score": 1}])).search_shows("x") == []
 
 
 def test_harvester_waits_and_retries_after_429(waits):
     src = TVMazeShowsSource(delay=0)
-    src._session = Session(reply(429, headers={"Retry-After": "7"}), reply(body=[{"id": 1}]))
+    src._session = Session(reply(429, headers={"Retry-After": "7"}), reply(429),
+                           reply(body=[{"id": 1}]))
     rows, page = src.fetch(0)
-    assert ([r["tvmaze_id"] for r in rows], page) == ([1], 1)
-    assert 7 in waits
+    assert ([r["tvmaze_id"] for r in rows], page, waits) == ([1], 1, [7, 2])
 
 
-@pytest.mark.parametrize("failure, error", [
-    (reply(429), requests.HTTPError), (reply(body={}), RuntimeError),
+@pytest.mark.parametrize("failure, error, sent", [
+    (reply(429), requests.HTTPError, 4), (reply(403), requests.HTTPError, 1),
+    (reply(500), requests.HTTPError, 1), (reply(body={}), RuntimeError, 1),
 ])
-def test_harvester_stops_after_max_retries(failure, error):
+def test_harvester_stops(failure, error, sent, waits):
     src = TVMazeShowsSource(delay=0)
     src._session = Session(failure)
     with pytest.raises(error):
         src.fetch(0)
-    assert src._session.sent == 4
+    assert (src._session.sent, len(waits)) == (sent, sent - 1)

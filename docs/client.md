@@ -74,7 +74,7 @@ A value that TVmaze does not give is `None`. `country_code` is an ISO country co
 
 ## Errors
 
-`None` or `[]` means that TVmaze answered and has no such item (HTTP 404, or an empty list). All other failures raise a subclass of `pytvmaze.TVmazeError`.
+`None` or `[]` means that TVmaze answered and has no such item (HTTP 404, or an empty list). All other failures raise a subclass of `pytvmaze.TVmazeError`. A search result without its `show` or `person` member is skipped, and the log has a warning.
 
 | Class | Condition |
 | :--- | :--- |
@@ -85,14 +85,12 @@ The exception of `requests`, of the JSON parser or of the model is the `__cause_
 
 ## Rate limit
 
-TVmaze [allows at least 20 calls every 10 seconds](https://www.tvmaze.com/api#rate-limiting) for each IP address. All clients of the process keep 0.55 seconds between calls.
-
-After an HTTP 429 the client waits for `Retry-After` (5 seconds if absent) and sends the request again, 4 attempts in total. If `Retry-After` is longer than 10 seconds, the client raises `Unavailable` at once. This call sets a longer time between calls:
+TVmaze [allows at least 20 calls every 10 seconds](https://www.tvmaze.com/api#rate-limiting) for each IP address. The client does not space its calls. After an HTTP 429 it waits for `Retry-After` (1, 2 and 4 seconds if absent) and sends the request again, 4 attempts in total. Then it raises `Unavailable`. This call sets 0.5 seconds between calls for all clients of the process:
 
 ```python
 from pytvmaze.transport import make_session
 
-make_session({"api.tvmaze.com": 1.0})
+make_session({"api.tvmaze.com": 0.5})
 ```
 
 ## Proxy and timeout

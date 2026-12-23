@@ -42,7 +42,7 @@ tvmaze_shows
 2. Harvest the show index.
 
 ```bash
-pytvmaze-harvest tvmaze_shows --output data
+pytvmaze-harvest tvmaze_shows --output data --delay 0.5
 ```
 
 The rows go to `data/tvmaze_shows.jsonl`. A page holds up to 250 shows, and the harvest ends at the first page that TVmaze answers with HTTP 404.
@@ -52,11 +52,11 @@ The rows go to `data/tvmaze_shows.jsonl`. A page holds up to 250 shows, and the 
 | Option | Default | Effect |
 | :--- | :--- | :--- |
 | `--output DIR` | `~/.cache/metadatarr/scrapers` | Directory of the data file and the checkpoint |
-| `--delay SECONDS` | `0.55` | Minimum time between requests |
+| `--delay SECONDS` | `0.3` | Minimum time between requests |
 | `--limit N` | `0` (no limit) | Stop after the page that brings the file to `N` rows |
 | `-v` | off | Debug log |
 
-TVmaze allows at least 20 calls every 10 seconds per IP address. The default delay stays below that.
+TVmaze allows at least 20 calls every 10 seconds per IP address. The default delay is faster than that, so use `--delay 0.5` ([issue 4](https://github.com/LeMetadatarr/pytvmaze/issues/4)).
 
 ## Python calls
 
@@ -76,7 +76,7 @@ With harvestkit older than 0.1.3a1, a run after a complete run stops with `TypeE
 ```python
 from pytvmaze.harvest.tvmaze_shows import TVMazeShowsSource
 
-source = TVMazeShowsSource(delay=1.0)
+source = TVMazeShowsSource(delay=0.5)
 source.timeout = 60  # seconds, default 30
 source.user_agent = "my-app/1.0"  # set it before the first session() call
 source.session().proxies.update({"https": "http://127.0.0.1:3128"})
@@ -86,7 +86,7 @@ source.session().proxies.update({"https": "http://127.0.0.1:3128"})
 
 ## Errors
 
-A failed request other than HTTP 404 gets 4 attempts, with waits of 10, 20 and 30 seconds. After an HTTP 429 the wait is `Retry-After`, if TVmaze sends it. Each failure goes to the log. After the last attempt the run stops with a `requests` exception, or with `RuntimeError` for a reply that is not a list. The checkpoint stays on the failed page, so the next run asks for it again. An unknown harvester name gives exit code 2.
+After an HTTP 429 the harvester waits for `Retry-After` (1, 2 and 4 seconds if absent) and sends the request again, 4 attempts in total. Each wait goes to the log. Any other network or HTTP error, apart from 404, stops the run at once with a `requests` exception. A reply that is not a list raises `RuntimeError`. The checkpoint stays on the failed page, so the next run asks for it again. An unknown harvester name gives exit code 2.
 
 ## Publish to Hugging Face
 

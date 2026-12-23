@@ -1,3 +1,4 @@
+import logging
 import time
 from typing import List, Optional
 
@@ -18,11 +19,8 @@ from .models import (
     TVmazePerson,
 )
 
-_ATTEMPTS = 4
-_BACKOFF = 5.0  # seconds after a 429 that has no Retry-After
-_MAX_WAIT = 10.0  # the window of the TVmaze limit
-
-
+_ATTEMPTS = 4  # requests for one call while TVmaze answers 429
+LOG = logging.getLogger("pytvmaze.client")
 
 class TVmazeClient:
     """Client for the TVmaze public API (https://www.tvmaze.com/api).
@@ -46,8 +44,8 @@ class TVmazeClient:
     def _get(self, path: str, *, expected: type, **params):
         """The JSON of *path*, or ``None`` for HTTP 404.
 
-        A 429 is tried again after ``Retry-After``, unless that is longer than
-        the rate window.
+        A 429 is tried again after ``Retry-After``, or after 1, 2 and 4
+        seconds without it.
         """
         for attempt in range(1, _ATTEMPTS + 1):
             try:
@@ -55,19 +53,17 @@ class TVmazeClient:
                                       timeout=10)
             except requests.RequestException as exc:
                 raise Unavailable(f"GET {path}: {type(exc).__name__}") from exc
-            if r.status_code != 429:
-                break
             header = r.headers.get("Retry-After", "")
-            retry_after = float(header) if header.isdigit() else None
-            wait = _BACKOFF if retry_after is None else retry_after
-            if attempt == _ATTEMPTS or wait > _MAX_WAIT:
-                raise Unavailable(f"GET {path}: HTTP 429", status=429,
-                                  retry_after=retry_after)
-            time.sleep(wait)
+            retry_after = (float(header)
+                           if r.status_code in (429, 503) and header.isdigit() else None)
+            if r.status_code != 429 or attempt == _ATTEMPTS:
+                break
+            time.sleep(2 ** (attempt - 1) if retry_after is None else retry_after)
         if r.status_code == 404:
             return None
         if not r.ok:
-            raise Unavailable(f"GET {path}: HTTP {r.status_code}", status=r.status_code)
+            raise Unavailable(f"GET {path}: HTTP {r.status_code}", status=r.status_code,
+                              retry_after=retry_after)
         try:
             data = r.json()
         except ValueError as exc:
@@ -89,8 +85,13 @@ class TVmazeClient:
         return None if data is None else self._parse(TVmazeShow, data)
 
     def _many(self, model, path: str, key: Optional[str] = None, **params) -> list:
-        data = self._get(path, expected=list, **params)
-        return [] if data is None else [self._parse(model, item, key) for item in data]
+        found = []
+        for item in self._get(path, expected=list, **params) or []:
+            if key and isinstance(item, dict) and key not in item:
+                LOG.warning("GET %s: skipped an item without %r", path, key)
+                continue
+            found.append(self._parse(model, item, key))
+        return found
 
     # ------------------------------------------------------------------
     # Show search & lookup
