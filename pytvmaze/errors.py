@@ -43,6 +43,14 @@ class UnreadableReply(TVmazeError, ValueError, RuntimeError):
     """The reply is not the JSON that the call expects."""
 
 
+class _HookNotFound(NotFound, Unavailable):
+    """The :class:`NotFound` of a ``raise_for_status`` hook: ``except
+    Unavailable`` caught that error before."""
+
+
+_HookNotFound.__name__ = "NotFound"
+
+
 def _restore(kind: type, error: type, args: tuple) -> BaseException:
     """An unpickled error of the class that :func:`also` makes."""
     cls = also(kind, error)
@@ -79,7 +87,8 @@ def request_failed(what: str, exc: requests.RequestException) -> TVmazeError:
     """The error for a request that raised. A reply that *exc* carries, from a
     hook of the session, gives the status."""
     caller = isinstance(exc, _CALLER_ERRORS)
-    cls = also(TVmazeError if caller else _kind_of(exc.response), type(exc))
+    kind = TVmazeError if caller else _kind_of(exc.response)
+    cls = also(_HookNotFound if kind is NotFound else kind, type(exc))
     # no constructor runs: the one of the class of *exc* can need more than a message
     error = OSError.__new__(cls)
     error.args = (f"{what}: {type(exc).__name__}",)
