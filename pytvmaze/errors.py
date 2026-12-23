@@ -91,5 +91,7 @@ def json_of(what: str, response: requests.Response):
     except requests.JSONDecodeError as exc:
         raise also(UnreadableReply, requests.JSONDecodeError)(
             f"{what}: not JSON", exc.doc, exc.pos, response=response) from exc
-    except (ValueError, RecursionError) as exc:  # a number or a depth over Python's limit
+    except RecursionError as exc:  # a depth over Python's limit
+        raise also(UnreadableReply, RecursionError)(f"{what}: {exc}") from exc
+    except ValueError as exc:  # a number over Python's limit
         raise UnreadableReply(f"{what}: {exc}") from exc

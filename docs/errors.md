@@ -14,7 +14,7 @@ A failed call raises one of these classes. All of them are subclasses of `TVmaze
 | `NotFound` | TVmaze answers that the item does not exist. No call raises it: for an HTTP 404 with a JSON body the client returns `None` or `[]`, and the export ends. A 404 with another body, such as a block page, raises `Unavailable` | | `requests.HTTPError` |
 | `Unavailable` | No usable answer: time limit, connection, 429, 5xx, a block page or another HTTP error | `status` (HTTP status or `None`), `retry_after` (seconds or `None`), `response` | `requests.RequestException`, and the class in the next table |
 | `AccessDenied` | 401 or 403 that is not a block page. A subclass of `Unavailable` | as `Unavailable` | `requests.HTTPError` |
-| `UnreadableReply` | The reply is not JSON, or has another layout | `response`, for a reply that is not JSON | `ValueError`, `RuntimeError`, and `requests.JSONDecodeError` for a reply that is not JSON |
+| `UnreadableReply` | The reply is not JSON, or has another layout | `response`, for a reply that is not JSON | `ValueError`, `RuntimeError`, `requests.JSONDecodeError` for a reply that is not JSON, and `RecursionError` for a reply that is nested too deeply |
 
 An `Unavailable` is also the error that `requests` raised:
 
