@@ -38,7 +38,7 @@ stealth = ["unblock_requests"]
 # and huggingface-hub 0.17.3. With the floor the same input is unsatisfiable and
 # the resolver names the conflict, which is the better failure.
 hf = ["datasets>=4", "huggingface_hub", "pyarrow"]
-test = ["pytest"]
+test = ["pytest", "harvestkit>=0.3.1a1"]
 
 [project.scripts]
 pytvmaze-harvest = "pytvmaze.harvest:main"
