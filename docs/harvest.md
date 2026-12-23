@@ -69,7 +69,7 @@ TVmaze allows at least 20 calls every 10 seconds per IP address. The default del
 
 The harvester saves a checkpoint, `tvmaze_shows_checkpoint.json`, after each page. Run the same command again to continue.
 
-With harvestkit older than 0.1.3a1, a run after a complete run stops with `TypeError` ([harvestkit issue 4](https://github.com/LeMetadatarr/harvestkit/issues/4)). To get the shows that TVmaze added, delete the checkpoint file and run again. The harvester adds no `tvmaze_id` a second time, and it does not update a row that the file holds.
+To get the shows that TVmaze added, delete the checkpoint file and run again. The harvester adds no `tvmaze_id` a second time, and it does not update a row that the file holds.
 
 ## Timeout, proxy and user agent
 
@@ -105,7 +105,7 @@ python -m harvestkit.publish --name tvmaze_shows --output data --license cc-by-s
 
 The command uploads a private dataset to `LeData/media-metadata-tvmaze-shows`. `--repo` sets another repository, and `--public` makes it public.
 
-The publisher changes the ID fields to strings. With harvestkit older than 0.1.3a1, `rating_average` also loses its decimals ([harvestkit issue 5](https://github.com/LeMetadatarr/harvestkit/issues/5)). Keep the JSONL file if you need the exact ratings.
+The publisher changes the ID fields to strings. Keep the JSONL file if you need the exact ratings.
 
 ---
 [← Query TVmaze](client.md) · [Home](index.md) · [Next →](dataset.md)
