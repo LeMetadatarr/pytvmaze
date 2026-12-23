@@ -1,0 +1,122 @@
+"""A failure never reads as "not found", and a 429 is tried again."""
+import json
+
+import pytest
+import requests
+
+from pytvmaze import TVmazeClient
+from pytvmaze.errors import TVmazeError
+from pytvmaze.harvest.tvmaze_shows import TVMazeShowsSource
+
+
+def reply(status=200, body=None, headers=None, raw=None):
+    resp = requests.Response()
+    resp.status_code = status
+    resp.headers.update(headers or {})
+    resp._content = raw if raw is not None else json.dumps(body).encode()
+    return resp
+
+
+class Session:
+    def __init__(self, *replies):
+        self.replies = list(replies)
+        self.sent = 0
+
+    def get(self, url, params=None, timeout=None):
+        self.sent += 1
+        answer = self.replies[min(self.sent, len(self.replies)) - 1]
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+
+@pytest.fixture(autouse=True)
+def waits(monkeypatch):
+    slept = []
+    monkeypatch.setattr("time.sleep", slept.append)
+    return slept
+
+
+def client(*replies):
+    c = TVmazeClient()
+    c._session = Session(*replies)
+    return c
+
+
+CALLS = [
+    ("search_shows", "x", []), ("singlesearch", "x", None), ("get_show", 1, None),
+    ("lookup_by_thetvdb", 1, None), ("lookup_by_imdb", "tt1", None),
+    ("get_seasons", 1, []), ("get_cast", 1, []), ("search_people", "x", []),
+]
+
+
+@pytest.mark.parametrize("name, arg, empty", CALLS)
+def test_only_404_is_not_found(name, arg, empty):
+    assert getattr(client(reply(404)), name)(arg) == empty
+    for failure in (requests.ConnectionError("down"), reply(500),
+                    reply(raw=b"<html>"), reply(body="text")):
+        with pytest.raises(TVmazeError):
+            getattr(client(failure), name)(arg)
+
+
+def test_unavailable_carries_the_status_and_the_cause():
+    with pytest.raises(TVmazeError) as http:
+        client(reply(500)).get_show(1)
+    assert http.value.status == 500
+    with pytest.raises(TVmazeError) as down:
+        client(requests.ConnectionError("down")).get_show(1)
+    assert down.value.status is None
+    assert isinstance(down.value.__cause__, requests.ConnectionError)
+
+
+def test_record_without_its_fields_is_unreadable():
+    with pytest.raises(TVmazeError):
+        client(reply(body=[{"show": {"score": 1}}])).search_shows("x")
+
+
+def test_client_waits_only_after_429(waits):
+    c = client(reply(429, headers={"Retry-After": "60"}), reply(429),
+               reply(body={"id": 1, "name": "A"}))
+    assert c.get_show(1).name == "A"
+    assert waits == [60.0, 2]
+
+
+def test_client_gives_up_on_429_after_4_requests(waits):
+    c = client(reply(429))
+    with pytest.raises(TVmazeError) as err:
+        c.get_show(1)
+    assert (c._session.sent, err.value.status, waits) == (4, 429, [1, 2, 4])
+
+
+def test_client_reads_retry_after_of_a_503_without_a_second_request(waits):
+    c = client(reply(503, headers={"Retry-After": "30"}))
+    with pytest.raises(TVmazeError) as err:
+        c.get_show(1)
+    assert (c._session.sent, err.value.retry_after, waits) == (1, 30.0, [])
+
+
+def test_a_search_skips_a_hit_without_its_member(caplog):
+    c = client(reply(body=[{"score": 1}, {"show": {"id": 1, "name": "A"}}]))
+    assert [show.id for show in c.search_shows("x")] == [1]
+    assert "without 'show'" in caplog.text
+    assert client(reply(body=[{"score": 1}])).search_shows("x") == []
+
+
+def test_harvester_waits_and_retries_after_429(waits):
+    src = TVMazeShowsSource(delay=0)
+    src._session = Session(reply(429, headers={"Retry-After": "7"}), reply(429),
+                           reply(body=[{"id": 1}]))
+    rows, page = src.fetch(0)
+    assert ([r["tvmaze_id"] for r in rows], page, waits) == ([1], 1, [7, 2])
+
+
+@pytest.mark.parametrize("failure, error, sent", [
+    (reply(429), requests.HTTPError, 4), (reply(403), requests.HTTPError, 1),
+    (reply(500), requests.HTTPError, 1), (reply(body={}), RuntimeError, 1),
+])
+def test_harvester_stops(failure, error, sent, waits):
+    src = TVMazeShowsSource(delay=0)
+    src._session = Session(failure)
+    with pytest.raises(error):
+        src.fetch(0)
+    assert (src._session.sent, len(waits)) == (sent, sent - 1)
