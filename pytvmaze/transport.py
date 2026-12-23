@@ -50,6 +50,7 @@ _DEFAULT_TTL = 86400
 # Minimum seconds between requests per host, from each service's published
 # policy.  Unlisted hosts are not throttled (default interval 0.0).
 BUILTIN_RATE_LIMITS: Dict[str, float] = {
+    "api.tvmaze.com": 0.55,   # https://www.tvmaze.com/api#rate-limiting — at least 20 calls per 10 s
     "musicbrainz.org": 1.0,   # https://musicbrainz.org/doc/MusicBrainz_API/Rate_Limiting — 1 req/s
     "api.discogs.com": 1.0,   # https://www.discogs.com/developers — 60 req/min authenticated
     "www.wikidata.org": 0.5,  # https://www.wikidata.org/wiki/Wikidata:Data_access — courteous 2 req/s
