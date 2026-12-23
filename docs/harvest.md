@@ -105,7 +105,7 @@ python -m harvestkit.publish --name tvmaze_shows --output data --license cc-by-s
 
 The command uploads a private dataset to `LeData/media-metadata-tvmaze-shows`. `--repo` sets another repository, and `--public` makes it public.
 
-The publisher changes the ID fields to strings. Keep the JSONL file if you need the exact ratings.
+The publisher changes the ID fields to strings.
 
 ---
 [← Query TVmaze](client.md) · [Home](index.md) · [Next →](dataset.md)
