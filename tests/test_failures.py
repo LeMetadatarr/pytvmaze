@@ -1,5 +1,7 @@
 """A failure never reads as "not found", and a 429 is tried again."""
+import copy
 import json
+import pickle
 from pathlib import Path
 
 import pytest
@@ -240,3 +242,45 @@ def test_a_reply_nested_too_deeply_is_still_a_recursion_error():
     with pytest.raises(RecursionError) as err:
         client(answer).get_show(1)
     assert isinstance(err.value, UnreadableReply)
+
+
+def hooked(status, headers=None, kind=requests.HTTPError):
+    """The error that a ``raise_for_status`` hook of a session raises, with its reply."""
+    return kind(f"{status} from the hook", response=reply(status, headers=headers))
+
+
+@pytest.mark.parametrize("status, headers, wait", [(429, {"Retry-After": "7"}, 7.0), (500, None, None), (404, None, None)])
+def test_an_error_with_a_reply_keeps_its_status(status, headers, wait):
+    raised = hooked(status, headers)
+    with pytest.raises(Unavailable) as err:
+        client(raised).get_show(1)
+    assert (err.value.status, err.value.retry_after, err.value.response) == (status, wait, raised.response)
+
+
+@pytest.mark.parametrize("error", [requests.exceptions.InvalidURL, requests.exceptions.InvalidHeader])
+def test_a_malformed_address_or_header_is_no_outage(error):
+    raised = error("bad")
+    with pytest.raises(error) as err:
+        client(raised).get_show(1)
+    assert err.value is raised
+
+
+def test_a_retry_after_that_is_no_number():
+    with pytest.raises(Unavailable) as err:
+        client(reply(429, headers={"Retry-After": "\u00b2"})).get_show(1)
+    assert (err.value.status, err.value.retry_after) == (429, None)
+
+
+class NeedsTwo(requests.RequestException):
+    def __init__(self, host, port):
+        super().__init__(f"{host}:{port}")
+        self.host, self.port = host, port
+
+
+def test_an_error_class_that_needs_more_than_a_message_is_carried():
+    with pytest.raises(Unavailable) as err:
+        client(NeedsTwo("h", 1)).get_show(1)
+    exc = err.value
+    for other in (exc, pickle.loads(pickle.dumps(exc)), copy.deepcopy(exc)):
+        assert isinstance(other, NeedsTwo) and (other.host, other.port, other.status) == ("h", 1, None)
+        assert str(other) == "GET /shows/1: NeedsTwo"
