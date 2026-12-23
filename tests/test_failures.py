@@ -232,6 +232,11 @@ def test_the_export_ends_complete_past_the_last_page():
 
 
 def test_a_reply_nested_too_deeply_is_still_a_recursion_error():
+    def too_deep():  # the depth that raises differs between Python versions
+        raise RecursionError("maximum recursion depth exceeded")
+
+    answer = reply()
+    answer.json = too_deep
     with pytest.raises(RecursionError) as err:
-        client(reply(raw=b"[" * 100000 + b"]" * 100000)).get_show(1)
+        client(answer).get_show(1)
     assert isinstance(err.value, UnreadableReply)
