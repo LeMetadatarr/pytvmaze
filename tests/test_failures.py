@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from pytvmaze import TVmazeClient
+from pytvmaze import TVmazeClient, errors
 from pytvmaze.errors import TVmazeError, Unavailable, UnreadableReply
 from pytvmaze.harvest.tvmaze_shows import TVMazeShowsSource
 
