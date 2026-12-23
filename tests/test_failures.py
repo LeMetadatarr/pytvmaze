@@ -229,3 +229,9 @@ def test_the_export_ends_complete_past_the_last_page():
     source.throttle.wait = lambda: None
     source._session = client(answer)._session
     assert past["body"] == [] and source.fetch(100000) == ([], None)
+
+
+def test_a_reply_nested_too_deeply_is_still_a_recursion_error():
+    with pytest.raises(RecursionError) as err:
+        client(reply(raw=b"[" * 100000 + b"]" * 100000)).get_show(1)
+    assert isinstance(err.value, UnreadableReply)
