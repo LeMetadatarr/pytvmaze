@@ -20,7 +20,8 @@ class TVmazeError(Exception):
 class NotFound(TVmazeError, requests.HTTPError):
     """TVmaze answered that the item does not exist.
 
-    A call that returns ``None`` or ``[]`` for HTTP 404 does not raise it.
+    A call returns ``None`` or ``[]`` for such a 404, so only the error of a
+    ``raise_for_status`` hook of the session has this class.
     """
 
 
@@ -42,6 +43,14 @@ class UnreadableReply(TVmazeError, ValueError, RuntimeError):
     """The reply is not the JSON that the call expects."""
 
 
+class _HookNotFound(NotFound, Unavailable):
+    """The :class:`NotFound` of a ``raise_for_status`` hook: ``except
+    Unavailable`` caught that error before."""
+
+
+_HookNotFound.__name__ = "NotFound"
+
+
 def _restore(kind: type, error: type, args: tuple) -> BaseException:
     """An unpickled error of the class that :func:`also` makes."""
     cls = also(kind, error)
@@ -59,17 +68,42 @@ def also(kind: type, error: type) -> type:
     return type(kind.__name__, (kind, error), {"__reduce__": reduce})
 
 
-def request_failed(what: str, exc: requests.RequestException) -> Unavailable:
-    """The error for a request that got no reply."""
-    return also(Unavailable, type(exc))(f"{what}: {type(exc).__name__}",
-                                        request=exc.request, response=exc.response)
+#: a malformed address or header: the fault of the caller, not an outage
+_CALLER_ERRORS = (requests.exceptions.InvalidURL, requests.exceptions.InvalidSchema,
+                  requests.exceptions.MissingSchema, requests.exceptions.InvalidHeader,
+                  requests.exceptions.URLRequired)
+
+
+def _kind_of(response: Optional[requests.Response]) -> type:
+    """The class that the status of a reply gives."""
+    status = getattr(response, "status_code", None)
+    if status == 404 and is_missing(response):
+        return NotFound
+    denied = status in (401, 403) and "html" not in response.headers.get("Content-Type", "")
+    return AccessDenied if denied else Unavailable
+
+
+def request_failed(what: str, exc: requests.RequestException) -> TVmazeError:
+    """The error for a request that raised. A reply that *exc* carries, from a
+    hook of the session, gives the status."""
+    caller = isinstance(exc, _CALLER_ERRORS)
+    kind = TVmazeError if caller else _kind_of(exc.response)
+    cls = also(_HookNotFound if kind is NotFound else kind, type(exc))
+    # no constructor runs: the one of the class of *exc* can need more than a message
+    error = OSError.__new__(cls)
+    error.args = (f"{what}: {type(exc).__name__}",)
+    error.__dict__.update({**exc.__dict__, "response": exc.response, "request": exc.request})
+    if not caller:
+        code = getattr(exc.response, "status_code", None)
+        error.status = code if code and code >= 300 else None  # below 300 the transfer failed
+        error.retry_after = retry_after_seconds(exc.response) if error.status in (429, 503) else None
+    return error
 
 
 def refused(what: str, response: requests.Response) -> Unavailable:
     """The error for a reply with an HTTP error status."""
-    status = response.status_code
-    denied = status in (401, 403) and "html" not in response.headers.get("Content-Type", "")
-    return also(AccessDenied if denied else Unavailable, requests.HTTPError)(
+    status = response.status_code  # the client reads the 404 of a missing item itself
+    return also(_kind_of(response), requests.HTTPError)(
         f"{what}: HTTP {status}", status=status, response=response,
         retry_after=retry_after_seconds(response) if status in (429, 503) else None)
 

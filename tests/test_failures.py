@@ -1,11 +1,13 @@
 """A failure never reads as "not found", and a 429 is tried again."""
+import copy
 import json
+import pickle
 from pathlib import Path
 
 import pytest
 import requests
 
-from pytvmaze import TVmazeClient
+from pytvmaze import TVmazeClient, errors
 from pytvmaze.errors import TVmazeError, Unavailable, UnreadableReply
 from pytvmaze.harvest.tvmaze_shows import TVMazeShowsSource
 
@@ -240,3 +242,73 @@ def test_a_reply_nested_too_deeply_is_still_a_recursion_error():
     with pytest.raises(RecursionError) as err:
         client(answer).get_show(1)
     assert isinstance(err.value, UnreadableReply)
+
+
+def hooked(status, headers=None, kind=requests.HTTPError):
+    """The error that a ``raise_for_status`` hook of a session raises, with its reply."""
+    return kind(f"{status} from the hook", response=reply(status, headers=headers))
+
+
+@pytest.mark.parametrize("status, headers, wait", [(429, {"Retry-After": "7"}, 7.0), (500, None, None)])
+def test_an_error_with_a_reply_keeps_its_status(status, headers, wait):
+    raised = hooked(status, headers)
+    with pytest.raises(Unavailable) as err:
+        client(raised).get_show(1)
+    assert (err.value.status, err.value.retry_after, err.value.response) == (status, wait, raised.response)
+
+
+def test_a_redirect_that_does_not_end_keeps_its_status():
+    with pytest.raises(Unavailable) as err:
+        client(hooked(302, kind=requests.TooManyRedirects)).get_show(1)
+    assert isinstance(err.value, requests.TooManyRedirects) and err.value.status == 302
+
+
+@pytest.mark.parametrize("status, headers, kind", [
+    (401, None, errors.AccessDenied), (403, None, errors.AccessDenied), (404, None, errors.NotFound),
+    (403, {"Content-Type": "text/html"}, Unavailable),
+])
+def test_an_error_of_a_hook_has_the_class_of_its_status(status, headers, kind):
+    raised = hooked(status, headers)
+    with pytest.raises(kind) as err:
+        client(raised).get_show(1)
+    assert type(err.value).__name__ == kind.__name__ and isinstance(err.value, requests.HTTPError)
+    assert isinstance(err.value, Unavailable)  # a hook error was caught as this
+    for other in (pickle.loads(pickle.dumps(err.value)), copy.deepcopy(err.value)):
+        assert type(other) is type(err.value)
+    assert (err.value.status, err.value.response) == (status, raised.response)
+
+
+def test_a_404_of_a_hook_with_a_block_page_is_unavailable():
+    response = reply(404, raw=b"<html>", headers={"Content-Type": "text/html"})
+    with pytest.raises(Unavailable):
+        client(requests.HTTPError("no", response=response)).get_show(1)
+
+
+@pytest.mark.parametrize("error", [requests.exceptions.InvalidURL, requests.exceptions.InvalidHeader])
+def test_a_malformed_address_or_header_is_no_outage(error):
+    raised = error("bad")
+    with pytest.raises(error) as err:
+        client(raised).get_show(1)
+    assert isinstance(err.value, TVmazeError) and not isinstance(err.value, Unavailable)
+    assert str(err.value) == f"GET /shows/1: {error.__name__}"
+
+
+def test_a_retry_after_that_is_no_number():
+    with pytest.raises(Unavailable) as err:
+        client(reply(429, headers={"Retry-After": "\u00b2"})).get_show(1)
+    assert (err.value.status, err.value.retry_after) == (429, None)
+
+
+class NeedsTwo(requests.RequestException):
+    def __init__(self, host, port):
+        super().__init__(f"{host}:{port}")
+        self.host, self.port = host, port
+
+
+def test_an_error_class_that_needs_more_than_a_message_is_carried():
+    with pytest.raises(Unavailable) as err:
+        client(NeedsTwo("h", 1)).get_show(1)
+    exc = err.value
+    for other in (exc, pickle.loads(pickle.dumps(exc)), copy.deepcopy(exc)):
+        assert isinstance(other, NeedsTwo) and (other.host, other.port, other.status) == ("h", 1, None)
+        assert str(other) == "GET /shows/1: NeedsTwo"
