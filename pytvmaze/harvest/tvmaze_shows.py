@@ -19,6 +19,8 @@ from typing import Any, Dict, List, Optional
 
 from harvestkit.engine import PaginatedJSONSource, register, run_cli
 
+from pytvmaze.transport import MAX_RETRY_WAIT, retry_after_seconds
+
 BASE_URL = "https://api.tvmaze.com/shows"
 
 _TAG_RE = re.compile(r"<[^>]+>")
@@ -81,9 +83,11 @@ class TVMazeShowsSource(PaginatedJSONSource):
             resp = self.session().get(self.base, params={"page": page}, timeout=self.timeout)
             if resp.status_code != 429 or attempt == self.max_retries:
                 break
-            header = resp.headers.get("Retry-After", "")
-            wait = int(header) if header.isdigit() else 2 ** (attempt - 1)
-            LOG.warning("[%s] page %d: HTTP 429 (attempt %d/%d), retrying in %ds",
+            seconds = retry_after_seconds(resp)
+            wait = seconds or 2 ** (attempt - 1)  # 0: a date in the past
+            if seconds is not None and seconds > MAX_RETRY_WAIT:
+                break
+            LOG.warning("[%s] page %d: HTTP 429 (attempt %d/%d), retrying in %.0fs",
                         self.name, page, attempt, self.max_retries, wait)
             time.sleep(wait)
 

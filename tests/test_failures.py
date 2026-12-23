@@ -120,3 +120,70 @@ def test_harvester_stops(failure, error, sent, waits):
     with pytest.raises(error):
         src.fetch(0)
     assert (src._session.sent, len(waits)) == (sent, sent - 1)
+
+
+NOW = 1767225600.0  # 2026-01-01 00:00:00 UTC
+SOON = "Thu, 01 Jan 2026 00:00:30 GMT"
+LATE = "Fri, 02 Jan 2026 00:00:00 GMT"
+
+
+@pytest.mark.parametrize("status", [429, 503])
+@pytest.mark.parametrize("header, seconds", [("86400", 86400.0), ("61", 61.0), (LATE, 86400.0)])
+def test_client_does_not_wait_longer_than_60_seconds(waits, monkeypatch, status, header, seconds):
+    monkeypatch.setattr("time.time", lambda: NOW)
+    c = client(reply(status, headers={"Retry-After": header}))
+    with pytest.raises(TVmazeError) as err:
+        c.get_show(1)
+    assert (c._session.sent, err.value.retry_after, waits) == (1, seconds, [])
+
+
+def test_client_reads_a_retry_after_date(waits, monkeypatch):
+    monkeypatch.setattr("time.time", lambda: NOW)
+    c = client(reply(429, headers={"Retry-After": SOON}), reply(body={"id": 1, "name": "A"}))
+    assert c.get_show(1).name == "A"
+    assert waits == [30.0]
+
+
+@pytest.mark.parametrize("header", ["86400", LATE])
+def test_harvester_does_not_wait_longer_than_60_seconds(waits, monkeypatch, header):
+    monkeypatch.setattr("time.time", lambda: NOW)
+    src = TVMazeShowsSource(delay=0)
+    src._session = Session(reply(429, headers={"Retry-After": header}))
+    with pytest.raises(requests.HTTPError):
+        src.fetch(0)
+    assert (src._session.sent, waits) == (1, [])
+
+
+def test_harvester_reads_a_retry_after_date(waits, monkeypatch):
+    monkeypatch.setattr("time.time", lambda: NOW)
+    src = TVMazeShowsSource(delay=0)
+    src._session = Session(reply(429, headers={"Retry-After": SOON}), reply(body=[{"id": 1}]))
+    assert src.fetch(0)[1] == 1
+    assert waits == [30.0]
+
+
+def test_a_search_skips_a_hit_with_a_null_show(caplog):
+    c = client(reply(body=[{"show": None}, {"show": {"id": 1, "name": "A"}}]))
+    assert [show.id for show in c.search_shows("x")] == [1]
+    assert "without 'show'" in caplog.text
+
+
+PAST = "Wed, 31 Dec 2025 23:59:00 GMT"
+
+
+def test_a_past_retry_after_date_keeps_the_normal_pause(waits, monkeypatch):
+    monkeypatch.setattr("time.time", lambda: NOW)
+    late = reply(429, headers={"Retry-After": PAST})
+    assert client(late, late, reply(body={"id": 1, "name": "A"})).get_show(1).name == "A"
+    src = TVMazeShowsSource(delay=0)
+    src._session = Session(late, late, reply(body=[{"id": 1}]))
+    assert src.fetch(0)[1] == 1
+    assert waits == [1, 2, 1, 2]
+
+
+def test_the_limit_is_not_for_the_own_pause_of_the_harvester(waits):
+    src = TVMazeShowsSource(delay=0)
+    src.max_retries = 9
+    src._session = Session(*[reply(429)] * 8, reply(body=[{"id": 1}]))
+    assert src.fetch(0)[1] == 1
+    assert waits == [1, 2, 4, 8, 16, 32, 64, 128]

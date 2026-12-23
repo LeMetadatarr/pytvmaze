@@ -6,7 +6,7 @@ import requests
 
 from .version import __version__
 from .errors import Unavailable, UnreadableReply
-from .transport import make_session
+from .transport import MAX_RETRY_WAIT, make_session, retry_after_seconds
 
 # Canonical user-agent string for this client. Keeping this in one place
 # means a version bump doesn't need to touch the client constructor.
@@ -45,7 +45,7 @@ class TVmazeClient:
         """The JSON of *path*, or ``None`` for HTTP 404.
 
         A 429 is tried again after ``Retry-After``, or after 1, 2 and 4
-        seconds without it.
+        seconds without it. A wait of more than 60 seconds raises at once.
         """
         for attempt in range(1, _ATTEMPTS + 1):
             try:
@@ -53,12 +53,12 @@ class TVmazeClient:
                                       timeout=10)
             except requests.RequestException as exc:
                 raise Unavailable(f"GET {path}: {type(exc).__name__}") from exc
-            header = r.headers.get("Retry-After", "")
-            retry_after = (float(header)
-                           if r.status_code in (429, 503) and header.isdigit() else None)
-            if r.status_code != 429 or attempt == _ATTEMPTS:
+            retry_after = (retry_after_seconds(r)
+                           if r.status_code in (429, 503) else None)
+            wait = retry_after or 2 ** (attempt - 1)  # 0: a date in the past
+            if r.status_code != 429 or attempt == _ATTEMPTS or wait > MAX_RETRY_WAIT:
                 break
-            time.sleep(2 ** (attempt - 1) if retry_after is None else retry_after)
+            time.sleep(wait)
         if r.status_code == 404:
             return None
         if not r.ok:
@@ -87,7 +87,7 @@ class TVmazeClient:
     def _many(self, model, path: str, key: Optional[str] = None, **params) -> list:
         found = []
         for item in self._get(path, expected=list, **params) or []:
-            if key and isinstance(item, dict) and key not in item:
+            if key and isinstance(item, dict) and item.get(key) is None:
                 LOG.warning("GET %s: skipped an item without %r", path, key)
                 continue
             found.append(self._parse(model, item, key))
