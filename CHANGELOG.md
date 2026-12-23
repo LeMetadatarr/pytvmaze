@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.3a1](https://github.com/LeMetadatarr/pytvmaze/tree/1.0.3a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/pytvmaze/compare/1.0.2a1...1.0.3a1)
+
+**Merged pull requests:**
+
+- fix: give the error of a request that raised its status [\#17](https://github.com/LeMetadatarr/pytvmaze/pull/17) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.2a1](https://github.com/LeMetadatarr/pytvmaze/tree/1.0.2a1) (2026-12-23)
 
 [Full Changelog](https://github.com/LeMetadatarr/pytvmaze/compare/1.0.1a1...1.0.2a1)
