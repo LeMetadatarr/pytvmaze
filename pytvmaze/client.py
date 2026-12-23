@@ -5,7 +5,7 @@ from typing import List, Optional
 import requests
 
 from .version import __version__
-from .errors import Unavailable, UnreadableReply
+from .errors import UnreadableReply, json_of, refused, request_failed
 from .transport import MAX_RETRY_WAIT, make_session, retry_after_seconds
 
 # Canonical user-agent string for this client. Keeping this in one place
@@ -36,7 +36,9 @@ class TVmazeClient:
 
     BASE = "https://api.tvmaze.com"
 
-    def __init__(self, user_agent: str = _USER_AGENT):
+    def __init__(self, user_agent: str = _USER_AGENT, timeout: float = 10):
+        """*timeout* is the time limit of one request, in seconds."""
+        self.timeout = timeout
         self._session = make_session()
         self._session.headers["User-Agent"] = user_agent
         self._session.headers["Accept"] = "application/json"
@@ -50,9 +52,9 @@ class TVmazeClient:
         for attempt in range(1, _ATTEMPTS + 1):
             try:
                 r = self._session.get(f"{self.BASE}{path}", params=params or None,
-                                      timeout=10)
+                                      timeout=self.timeout)
             except requests.RequestException as exc:
-                raise Unavailable(f"GET {path}: {type(exc).__name__}") from exc
+                raise request_failed(f"GET {path}", exc) from exc
             retry_after = (retry_after_seconds(r)
                            if r.status_code in (429, 503) else None)
             wait = retry_after or 2 ** (attempt - 1)  # 0: a date in the past
@@ -62,12 +64,8 @@ class TVmazeClient:
         if r.status_code == 404:
             return None
         if not r.ok:
-            raise Unavailable(f"GET {path}: HTTP {r.status_code}", status=r.status_code,
-                              retry_after=retry_after)
-        try:
-            data = r.json()
-        except ValueError as exc:
-            raise UnreadableReply(f"GET {path}: not JSON") from exc
+            raise refused(f"GET {path}", r)
+        data = json_of(f"GET {path}", r)
         if not isinstance(data, expected):
             raise UnreadableReply(f"GET {path}: not a JSON {expected.__name__}")
         return data

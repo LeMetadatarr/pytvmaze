@@ -86,7 +86,7 @@ source.session().proxies.update({"https": "http://127.0.0.1:3128"})
 
 ## Errors
 
-After an HTTP 429 the harvester waits for `Retry-After` (1, 2 and 4 seconds if absent) and sends the request again, 4 attempts in total. Each wait goes to the log. `Retry-After` can be a number of seconds or a date. A value of 0, or a date in the past, counts as absent. If it asks for more than 60 seconds, the run stops at once with a `requests` exception. Any other network or HTTP error, apart from 404, stops the run at once with a `requests` exception. A reply that is not a list raises `RuntimeError`. The checkpoint stays on the failed page, so the next run asks for it again. An unknown harvester name gives exit code 2.
+After an HTTP 429 the harvester waits for `Retry-After` (1, 2 and 4 seconds if absent) and sends the request again, 4 attempts in total. Each wait goes to the log. `Retry-After` can be a number of seconds or a date. A value of 0, or a date in the past, counts as absent. If it asks for more than 60 seconds, the run stops at once with `Unavailable`. Any other network or HTTP error, apart from 404, stops the run at once with `Unavailable` or `AccessDenied`. A page that is not a list of shows raises `UnreadableReply`. [Errors](errors.md) lists the classes. The checkpoint stays on the failed page, so the next run asks for it again. An unknown harvester name gives exit code 2.
 
 ## Publish to Hugging Face
 
