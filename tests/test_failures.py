@@ -1,5 +1,6 @@
 """A failure never reads as "not found", and a 429 is tried again."""
 import json
+from pathlib import Path
 
 import pytest
 import requests
@@ -196,7 +197,7 @@ def test_the_limit_is_not_for_the_own_pause_of_the_harvester(waits):
 @pytest.mark.parametrize("name, arg, empty", CALLS)
 @pytest.mark.parametrize("answer", [
     reply(404, raw=b"<html>Just a moment...</html>", headers={"Content-Type": "text/html"}),
-    reply(404, raw=b""), reply(404, raw=b"Not Found"), reply(404, body=[])])
+    reply(404, raw=b""), reply(404, raw=b"Not Found"), reply(404, raw=b'{"name":')])
 def test_only_the_404_of_tvmaze_is_not_found(name, arg, empty, answer):
     with pytest.raises(Unavailable) as err:
         getattr(client(answer), name)(arg)
@@ -218,3 +219,13 @@ def test_a_reply_that_python_cannot_hold_is_unreadable(raw):
     with pytest.raises(TVmazeError) as err:
         client(reply(raw=raw)).get_show(1)
     assert isinstance(err.value, UnreadableReply) and isinstance(err.value, ValueError)
+
+
+def test_the_export_ends_complete_past_the_last_page():
+    fixtures = json.loads((Path(__file__).parents[1] / "docs/fixtures/responses.json").read_text(encoding="utf-8"))
+    past = next(f for f in fixtures if f["query"] == {"page": 100000})
+    answer = reply(past["status"], body=past["body"], headers={"Content-Type": "application/json; charset=UTF-8"})
+    source = TVMazeShowsSource()
+    source.throttle.wait = lambda: None
+    source._session = client(answer)._session
+    assert past["body"] == [] and source.fetch(100000) == ([], None)
