@@ -272,6 +272,9 @@ def test_an_error_of_a_hook_has_the_class_of_its_status(status, headers, kind):
     with pytest.raises(kind) as err:
         client(raised).get_show(1)
     assert type(err.value).__name__ == kind.__name__ and isinstance(err.value, requests.HTTPError)
+    assert isinstance(err.value, Unavailable)  # a hook error was caught as this
+    for other in (pickle.loads(pickle.dumps(err.value)), copy.deepcopy(err.value)):
+        assert type(other) is type(err.value)
     assert (err.value.status, err.value.response) == (status, raised.response)
 
 
