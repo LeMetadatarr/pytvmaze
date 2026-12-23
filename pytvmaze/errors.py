@@ -59,10 +59,26 @@ def also(kind: type, error: type) -> type:
     return type(kind.__name__, (kind, error), {"__reduce__": reduce})
 
 
-def request_failed(what: str, exc: requests.RequestException) -> Unavailable:
-    """The error for a request that got no reply."""
-    return also(Unavailable, type(exc))(f"{what}: {type(exc).__name__}",
-                                        request=exc.request, response=exc.response)
+#: a malformed address or header: the fault of the caller, not an outage
+_CALLER_ERRORS = (requests.exceptions.InvalidURL, requests.exceptions.InvalidSchema,
+                  requests.exceptions.MissingSchema, requests.exceptions.InvalidHeader,
+                  requests.exceptions.URLRequired)
+
+
+def request_failed(what: str, exc: requests.RequestException) -> TVmazeError:
+    """The error for a request that raised. A reply that *exc* carries, from a
+    hook of the session, gives the status."""
+    caller = isinstance(exc, _CALLER_ERRORS)
+    cls = also(TVmazeError if caller else Unavailable, type(exc))
+    # no constructor runs: the one of the class of *exc* can need more than a message
+    error = OSError.__new__(cls)
+    error.args = (f"{what}: {type(exc).__name__}",)
+    error.__dict__.update({**exc.__dict__, "response": exc.response, "request": exc.request})
+    if not caller:
+        code = getattr(exc.response, "status_code", None)
+        error.status = code if code and code >= 400 else None  # below 400 the transfer failed
+        error.retry_after = retry_after_seconds(exc.response) if error.status in (429, 503) else None
+    return error
 
 
 def refused(what: str, response: requests.Response) -> Unavailable:

@@ -16,6 +16,8 @@ A failed call raises one of these classes. All of them are subclasses of `TVmaze
 | `AccessDenied` | 401 or 403 that is not a block page. A subclass of `Unavailable` | as `Unavailable` | `requests.HTTPError` |
 | `UnreadableReply` | The reply is not JSON, or has another layout | `response`, for a reply that is not JSON | `ValueError`, `RuntimeError`, `requests.JSONDecodeError` for a reply that is not JSON, and `RecursionError` for a reply that is nested too deeply |
 
+A malformed address or header is a fault of the caller, not an outage: the call raises the class of `requests`, such as `InvalidHeader`, which is also a `TVmazeError`. An error that a `raise_for_status` hook raises with its reply gives `status` and `retry_after`.
+
 An `Unavailable` is also the error that `requests` raised:
 
 | Failure | Also a |
