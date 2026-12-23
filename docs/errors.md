@@ -11,12 +11,12 @@ A failed call raises one of these classes. All of them are subclasses of `TVmaze
 
 | Class | When | Attributes | Also caught as |
 | :--- | :--- | :--- | :--- |
-| `NotFound` | TVmaze answers that the item does not exist. No call raises it: for an HTTP 404 with a JSON body the client returns `None` or `[]`, and the export ends. A 404 with another body, such as a block page, raises `Unavailable` | | `requests.HTTPError` |
+| `NotFound` | TVmaze answers that the item does not exist. For an HTTP 404 with a JSON body the client returns `None` or `[]`, and the export ends, so only the error of a `raise_for_status` hook has this class. A 404 with another body, such as a block page, raises `Unavailable` | | `requests.HTTPError` |
 | `Unavailable` | No usable answer: time limit, connection, 429, 5xx, a block page or another HTTP error | `status` (HTTP status or `None`), `retry_after` (seconds or `None`), `response` | `requests.RequestException`, and the class in the next table |
 | `AccessDenied` | 401 or 403 that is not a block page. A subclass of `Unavailable` | as `Unavailable` | `requests.HTTPError` |
 | `UnreadableReply` | The reply is not JSON, or has another layout | `response`, for a reply that is not JSON | `ValueError`, `RuntimeError`, `requests.JSONDecodeError` for a reply that is not JSON, and `RecursionError` for a reply that is nested too deeply |
 
-A malformed address or header is a fault of the caller, not an outage: the call raises the class of `requests`, such as `InvalidHeader`, which is also a `TVmazeError`. An error that a `raise_for_status` hook raises with its reply gives `status` and `retry_after`.
+A malformed address or header is a fault of the caller, not an outage: the call raises the class of `requests`, such as `InvalidHeader`, which is also a `TVmazeError`. An error that a `raise_for_status` hook raises with its reply gives `status` and `retry_after`, and the class of the table: `AccessDenied` for 401 or 403, `NotFound` for a 404 with a JSON body. An error with a 3xx reply, such as `TooManyRedirects`, keeps its status.
 
 An `Unavailable` is also the error that `requests` raised:
 
