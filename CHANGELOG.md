@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.0a1](https://github.com/LeMetadatarr/pytvmaze/tree/1.0.0a1) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/pytvmaze/compare/0.1.2a3...1.0.0a1)
+
+**Breaking changes:**
+
+- fix!: raise on a failed TVmaze request and keep the rate limit [\#12](https://github.com/LeMetadatarr/pytvmaze/pull/12) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.2a3](https://github.com/LeMetadatarr/pytvmaze/tree/0.1.2a3) (2026-12-22)
 
 [Full Changelog](https://github.com/LeMetadatarr/pytvmaze/compare/0.1.2a2...0.1.2a3)
