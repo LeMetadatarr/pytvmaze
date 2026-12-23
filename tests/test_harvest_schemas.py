@@ -55,6 +55,9 @@ def test_tvmaze_shows_fetch_stops_on_404(monkeypatch):
     class FakeResp:
         status_code = 404
 
+        def json(self):
+            return {"name": "Not Found", "message": "", "code": 0, "status": 404}
+
     class FakeSession:
         def get(self, *a, **kw):
             return FakeResp()

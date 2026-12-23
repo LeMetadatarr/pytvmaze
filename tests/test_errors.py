@@ -121,6 +121,7 @@ def test_not_found_is_an_http_error():
 
 
 def test_the_caller_sets_the_time_limit():
-    for c, seconds in ((client(reply(404)), 10), (client(reply(404), timeout=3), 3)):
+    missing = reply(404, b'{"status": 404}')
+    for c, seconds in ((client(missing), 10), (client(missing, timeout=3), 3)):
         c.get_show(1)
         assert c._session.timeouts == [seconds]
