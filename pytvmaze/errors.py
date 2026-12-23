@@ -75,12 +75,13 @@ def refused(what: str, response: requests.Response) -> Unavailable:
 
 
 def is_missing(response: requests.Response) -> bool:
-    """Whether a 404 is the answer of TVmaze that the item does not exist, and
-    not a block page or the error of another server."""
+    """Whether a 404 says that the item is not there: its body is JSON, ``[]``
+    past the last page. A block page or a body that cannot be read is not."""
     try:
-        return response.json()["status"] == 404
-    except (KeyError, TypeError, ValueError, RecursionError):
+        response.json()
+    except (ValueError, RecursionError):
         return False
+    return True
 
 
 def json_of(what: str, response: requests.Response):

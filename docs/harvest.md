@@ -45,7 +45,7 @@ tvmaze_shows
 pytvmaze-harvest tvmaze_shows --output data --delay 0.5
 ```
 
-The rows go to `data/tvmaze_shows.jsonl`. A page holds up to 250 shows, and the harvest ends at the first page that TVmaze answers with its own HTTP 404 (JSON with `"status": 404`).
+The rows go to `data/tvmaze_shows.jsonl`. A page holds up to 250 shows, and the harvest ends at the first page that TVmaze answers with HTTP 404 and a JSON body (`[]` past the last page).
 
 ## Options
 

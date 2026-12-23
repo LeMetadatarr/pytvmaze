@@ -74,7 +74,7 @@ A value that TVmaze does not give is `None`. `country_code` is an ISO country co
 
 ## Errors
 
-`None` or `[]` means that TVmaze answered and has no such item (the HTTP 404 of TVmaze, or an empty list). All other failures raise a subclass of `pytvmaze.TVmazeError`. A search result without its `show` or `person` member, or with `null` there, is skipped, and the log has a warning.
+`None` or `[]` means that TVmaze answered and has no such item (HTTP 404 with a JSON body, or an empty list). All other failures raise a subclass of `pytvmaze.TVmazeError`. A search result without its `show` or `person` member, or with `null` there, is skipped, and the log has a warning.
 
 [Errors](errors.md) lists the classes: `NotFound`, `Unavailable` with `status` and `retry_after`, `AccessDenied` and `UnreadableReply`. The exception of `requests`, of the JSON parser or of the model is the `__cause__`.
 
