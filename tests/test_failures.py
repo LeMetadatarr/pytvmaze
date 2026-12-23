@@ -1,11 +1,12 @@
 """A failure never reads as "not found", and a 429 is tried again."""
 import json
+from pathlib import Path
 
 import pytest
 import requests
 
 from pytvmaze import TVmazeClient
-from pytvmaze.errors import TVmazeError
+from pytvmaze.errors import TVmazeError, Unavailable, UnreadableReply
 from pytvmaze.harvest.tvmaze_shows import TVMazeShowsSource
 
 
@@ -37,6 +38,10 @@ def waits(monkeypatch):
     return slept
 
 
+#: the 404 that api.tvmaze.com sends for an item that it lacks (docs/fixtures)
+MISSING = {"name": "Not Found", "message": "", "code": 0, "status": 404}
+
+
 def client(*replies):
     c = TVmazeClient()
     c._session = Session(*replies)
@@ -52,7 +57,7 @@ CALLS = [
 
 @pytest.mark.parametrize("name, arg, empty", CALLS)
 def test_only_404_is_not_found(name, arg, empty):
-    assert getattr(client(reply(404)), name)(arg) == empty
+    assert getattr(client(reply(404, body=MISSING)), name)(arg) == empty
     for failure in (requests.ConnectionError("down"), reply(500),
                     reply(raw=b"<html>"), reply(body="text")):
         with pytest.raises(TVmazeError):
@@ -187,3 +192,51 @@ def test_the_limit_is_not_for_the_own_pause_of_the_harvester(waits):
     src._session = Session(*[reply(429)] * 8, reply(body=[{"id": 1}]))
     assert src.fetch(0)[1] == 1
     assert waits == [1, 2, 4, 8, 16, 32, 64, 128]
+
+
+@pytest.mark.parametrize("name, arg, empty", CALLS)
+@pytest.mark.parametrize("answer", [
+    reply(404, raw=b"<html>Just a moment...</html>", headers={"Content-Type": "text/html"}),
+    reply(404, raw=b""), reply(404, raw=b"Not Found"), reply(404, raw=b'{"name":')])
+def test_only_the_404_of_tvmaze_is_not_found(name, arg, empty, answer):
+    with pytest.raises(Unavailable) as err:
+        getattr(client(answer), name)(arg)
+    assert err.value.status == 404 and isinstance(err.value, requests.HTTPError)
+
+
+def test_the_export_does_not_end_at_a_block_page():
+    source = TVMazeShowsSource()
+    source.throttle.wait = lambda: None
+    source._session = client(reply(404, raw=b"<html>", headers={"Content-Type": "text/html"}))._session
+    with pytest.raises(Unavailable):
+        source.fetch(5)
+    source._session = client(reply(404, body=MISSING))._session
+    assert source.fetch(5) == ([], None)
+
+
+@pytest.mark.parametrize("raw", [b"9" * 5000, b"[" * 100000 + b"]" * 100000], ids=["digits", "nesting"])
+def test_a_reply_that_python_cannot_hold_is_unreadable(raw):
+    with pytest.raises(TVmazeError) as err:
+        client(reply(raw=raw)).get_show(1)
+    assert isinstance(err.value, UnreadableReply) and isinstance(err.value, ValueError)
+
+
+def test_the_export_ends_complete_past_the_last_page():
+    fixtures = json.loads((Path(__file__).parents[1] / "docs/fixtures/responses.json").read_text(encoding="utf-8"))
+    past = next(f for f in fixtures if f["query"] == {"page": 100000})
+    answer = reply(past["status"], body=past["body"], headers={"Content-Type": "application/json; charset=UTF-8"})
+    source = TVMazeShowsSource()
+    source.throttle.wait = lambda: None
+    source._session = client(answer)._session
+    assert past["body"] == [] and source.fetch(100000) == ([], None)
+
+
+def test_a_reply_nested_too_deeply_is_still_a_recursion_error():
+    def too_deep():  # the depth that raises differs between Python versions
+        raise RecursionError("maximum recursion depth exceeded")
+
+    answer = reply()
+    answer.json = too_deep
+    with pytest.raises(RecursionError) as err:
+        client(answer).get_show(1)
+    assert isinstance(err.value, UnreadableReply)

@@ -74,14 +74,9 @@ A value that TVmaze does not give is `None`. `country_code` is an ISO country co
 
 ## Errors
 
-`None` or `[]` means that TVmaze answered and has no such item (HTTP 404, or an empty list). All other failures raise a subclass of `pytvmaze.TVmazeError`. A search result without its `show` or `person` member, or with `null` there, is skipped, and the log has a warning.
+`None` or `[]` means that TVmaze answered and has no such item (HTTP 404 with a JSON body, or an empty list). All other failures raise a subclass of `pytvmaze.TVmazeError`. A search result without its `show` or `person` member, or with `null` there, is skipped, and the log has a warning.
 
-| Class | Condition |
-| :--- | :--- |
-| `Unavailable` | A network error, a timeout or an HTTP error status. `status` holds the status or `None`. `retry_after` holds the seconds that TVmaze asks for, or `None` |
-| `UnreadableReply` | The reply is not the JSON that the call expects |
-
-The exception of `requests`, of the JSON parser or of the model is the `__cause__`.
+[Errors](errors.md) lists the classes: `NotFound`, `Unavailable` with `status` and `retry_after`, `AccessDenied` and `UnreadableReply`. The exception of `requests`, of the JSON parser or of the model is the `__cause__`.
 
 ## Rate limit
 
@@ -95,7 +90,7 @@ make_session({"api.tvmaze.com": 0.5})
 
 ## Proxy and timeout
 
-The client uses the `HTTPS_PROXY` environment variable of `requests`. It has no proxy option. The timeout is 10 seconds, and it has no option either.
+The client uses the `HTTPS_PROXY` environment variable of `requests`. It has no proxy option. `TVmazeClient(timeout=...)` sets the time limit of one request, 10 seconds by default.
 
 ## Cache
 

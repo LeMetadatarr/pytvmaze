@@ -17,4 +17,5 @@ To install it and make a first request, see the [quickstart](../README.md#quicks
 | :--- | :--- |
 | [Query TVmaze](client.md) | Each client call, its result, errors, rate limit and cache |
 | [Run a harvest](harvest.md) | Commands, options, resume, errors and publication |
+| [Errors](errors.md) | The error classes and which `except` catches each |
 | [Dataset fields](dataset.md) | The name, type and meaning of each harvested field |

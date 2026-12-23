@@ -518,6 +518,14 @@
  {
   "url": "https://api.tvmaze.com/shows",
   "query": {
+   "page": 100000
+  },
+  "status": 404,
+  "body": []
+ },
+ {
+  "url": "https://api.tvmaze.com/shows",
+  "query": {
    "page": 0
   },
   "status": 200,

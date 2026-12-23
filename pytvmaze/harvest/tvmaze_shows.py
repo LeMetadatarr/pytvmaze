@@ -17,8 +17,10 @@ import re
 import time
 from typing import Any, Dict, List, Optional
 
+import requests
 from harvestkit.engine import PaginatedJSONSource, register, run_cli
 
+from pytvmaze.errors import UnreadableReply, is_missing, json_of, refused, request_failed
 from pytvmaze.transport import MAX_RETRY_WAIT, retry_after_seconds
 
 BASE_URL = "https://api.tvmaze.com/shows"
@@ -78,9 +80,14 @@ class TVMazeShowsSource(PaginatedJSONSource):
 
     def fetch(self, cursor: int):
         page = int(cursor)
+        what = f"GET /shows?page={page}"
         for attempt in range(1, self.max_retries + 1):
             self.throttle.wait()
-            resp = self.session().get(self.base, params={"page": page}, timeout=self.timeout)
+            try:
+                resp = self.session().get(self.base, params={"page": page},
+                                          timeout=self.timeout)
+            except requests.RequestException as exc:
+                raise request_failed(what, exc) from exc
             if resp.status_code != 429 or attempt == self.max_retries:
                 break
             seconds = retry_after_seconds(resp)
@@ -91,12 +98,13 @@ class TVMazeShowsSource(PaginatedJSONSource):
                         self.name, page, attempt, self.max_retries, wait)
             time.sleep(wait)
 
-        if resp.status_code == 404:
+        if resp.status_code == 404 and is_missing(resp):
             return [], None
-        resp.raise_for_status()
-        shows = resp.json()
-        if not isinstance(shows, list):
-            raise RuntimeError(f"TVmaze page {page}: the reply is not a list")
+        if not resp.ok:
+            raise refused(what, resp)
+        shows = json_of(what, resp)
+        if not (isinstance(shows, list) and all(isinstance(s, dict) for s in shows)):
+            raise UnreadableReply(f"{what}: not a list of shows")
 
         rows = []
         for s in shows:
