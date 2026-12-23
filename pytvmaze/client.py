@@ -1,7 +1,12 @@
-from typing import Dict, List, Optional, Union
+import logging
+import time
+from typing import List, Optional
+
+import requests
 
 from .version import __version__
-from .transport import make_session
+from .errors import UnreadableReply, is_missing, json_of, refused, request_failed
+from .transport import MAX_RETRY_WAIT, make_session, retry_after_seconds
 
 # Canonical user-agent string for this client. Keeping this in one place
 # means a version bump doesn't need to touch the client constructor.
@@ -14,79 +19,110 @@ from .models import (
     TVmazePerson,
 )
 
+_ATTEMPTS = 4  # requests for one call while TVmaze answers 429
+LOG = logging.getLogger("pytvmaze.client")
 
 class TVmazeClient:
     """Client for the TVmaze public API (https://www.tvmaze.com/api).
 
-    No authentication or API key required.  Rate limit is 20 requests per 10
-    seconds for unauthenticated clients.
+    No authentication or API key required.  TVmaze allows at least 20 requests
+    per 10 seconds for each IP address.
+
+    A lookup returns ``None``, and a search or a list returns ``[]``, only when
+    TVmaze has no such item. A failed request raises
+    :class:`~pytvmaze.errors.Unavailable` and a reply that cannot be read raises
+    :class:`~pytvmaze.errors.UnreadableReply`.
     """
 
     BASE = "https://api.tvmaze.com"
 
-    def __init__(self, user_agent: str = _USER_AGENT):
+    def __init__(self, user_agent: str = _USER_AGENT, timeout: float = 10):
+        """*timeout* is the time limit of one request, in seconds."""
+        self.timeout = timeout
         self._session = make_session()
         self._session.headers["User-Agent"] = user_agent
         self._session.headers["Accept"] = "application/json"
 
-    def _get(self, path: str, **params) -> Optional[Union[Dict, List]]:
-        try:
-            r = self._session.get(f"{self.BASE}{path}", params=params or None, timeout=10)
-            if r.status_code == 404:
-                return None
-            r.raise_for_status()
-            return r.json()
-        except Exception:
+    def _get(self, path: str, *, expected: type, **params):
+        """The JSON of *path*, or ``None`` when TVmaze answers that it has no such item.
+
+        A 429 is tried again after ``Retry-After``, or after 1, 2 and 4
+        seconds without it. A wait of more than 60 seconds raises at once.
+        """
+        for attempt in range(1, _ATTEMPTS + 1):
+            try:
+                r = self._session.get(f"{self.BASE}{path}", params=params or None,
+                                      timeout=self.timeout)
+            except requests.RequestException as exc:
+                raise request_failed(f"GET {path}", exc) from exc
+            retry_after = (retry_after_seconds(r)
+                           if r.status_code in (429, 503) else None)
+            wait = retry_after or 2 ** (attempt - 1)  # 0: a date in the past
+            if r.status_code != 429 or attempt == _ATTEMPTS or wait > MAX_RETRY_WAIT:
+                break
+            time.sleep(wait)
+        if r.status_code == 404 and is_missing(r):
             return None
+        if not r.ok:
+            raise refused(f"GET {path}", r)
+        data = json_of(f"GET {path}", r)
+        if not isinstance(data, expected):
+            raise UnreadableReply(f"GET {path}: not a JSON {expected.__name__}")
+        return data
+
+    @staticmethod
+    def _parse(model, record, key: Optional[str] = None):
+        """*record*, or its member *key*, as a *model*."""
+        try:
+            return model.model_validate(record[key] if key else record)
+        except (AttributeError, KeyError, TypeError, ValueError) as exc:
+            raise UnreadableReply(f"the reply does not hold a {model.__name__}") from exc
+
+    def _one(self, path: str, **params) -> Optional[TVmazeShow]:
+        data = self._get(path, expected=dict, **params)
+        return None if data is None else self._parse(TVmazeShow, data)
+
+    def _many(self, model, path: str, key: Optional[str] = None, **params) -> list:
+        found = []
+        for item in self._get(path, expected=list, **params) or []:
+            if key and isinstance(item, dict) and item.get(key) is None:
+                LOG.warning("GET %s: skipped an item without %r", path, key)
+                continue
+            found.append(self._parse(model, item, key))
+        return found
 
     # ------------------------------------------------------------------
     # Show search & lookup
     # ------------------------------------------------------------------
 
     def search_shows(self, query: str) -> List[TVmazeShow]:
-        data = self._get("/search/shows", q=query)
-        if not isinstance(data, list):
-            return []
-        return [TVmazeShow.model_validate(item["show"]) for item in data if "show" in item]
+        return self._many(TVmazeShow, "/search/shows", "show", q=query)
 
     def singlesearch(self, query: str) -> Optional[TVmazeShow]:
-        data = self._get("/singlesearch/shows", q=query)
-        return TVmazeShow.model_validate(data) if isinstance(data, dict) else None
+        return self._one("/singlesearch/shows", q=query)
 
     def get_show(self, tvmaze_id: int) -> Optional[TVmazeShow]:
-        data = self._get(f"/shows/{tvmaze_id}")
-        return TVmazeShow.model_validate(data) if isinstance(data, dict) else None
+        return self._one(f"/shows/{tvmaze_id}")
 
     def lookup_by_thetvdb(self, thetvdb_id: int) -> Optional[TVmazeShow]:
-        data = self._get("/lookup/shows", thetvdb=thetvdb_id)
-        return TVmazeShow.model_validate(data) if isinstance(data, dict) else None
+        return self._one("/lookup/shows", thetvdb=thetvdb_id)
 
     def lookup_by_imdb(self, imdb_id: str) -> Optional[TVmazeShow]:
-        data = self._get("/lookup/shows", imdb=imdb_id)
-        return TVmazeShow.model_validate(data) if isinstance(data, dict) else None
+        return self._one("/lookup/shows", imdb=imdb_id)
 
     # ------------------------------------------------------------------
     # Seasons & cast
     # ------------------------------------------------------------------
 
     def get_seasons(self, tvmaze_id: int) -> List[TVmazeSeason]:
-        data = self._get(f"/shows/{tvmaze_id}/seasons")
-        if not isinstance(data, list):
-            return []
-        return [TVmazeSeason.model_validate(s) for s in data]
+        return self._many(TVmazeSeason, f"/shows/{tvmaze_id}/seasons")
 
     def get_cast(self, tvmaze_id: int) -> List[TVmazeCastMember]:
-        data = self._get(f"/shows/{tvmaze_id}/cast")
-        if not isinstance(data, list):
-            return []
-        return [TVmazeCastMember.model_validate(m) for m in data]
+        return self._many(TVmazeCastMember, f"/shows/{tvmaze_id}/cast")
 
     # ------------------------------------------------------------------
     # People
     # ------------------------------------------------------------------
 
     def search_people(self, query: str) -> List[TVmazePerson]:
-        data = self._get("/search/people", q=query)
-        if not isinstance(data, list):
-            return []
-        return [TVmazePerson.model_validate(item["person"]) for item in data if "person" in item]
+        return self._many(TVmazePerson, "/search/people", "person", q=query)
