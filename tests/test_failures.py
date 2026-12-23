@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import requests
 
-from pytvmaze import TVmazeClient
+from pytvmaze import TVmazeClient, errors
 from pytvmaze.errors import TVmazeError, Unavailable, UnreadableReply
 from pytvmaze.harvest.tvmaze_shows import TVMazeShowsSource
 
@@ -249,12 +249,39 @@ def hooked(status, headers=None, kind=requests.HTTPError):
     return kind(f"{status} from the hook", response=reply(status, headers=headers))
 
 
-@pytest.mark.parametrize("status, headers, wait", [(429, {"Retry-After": "7"}, 7.0), (500, None, None), (404, None, None)])
+@pytest.mark.parametrize("status, headers, wait", [(429, {"Retry-After": "7"}, 7.0), (500, None, None)])
 def test_an_error_with_a_reply_keeps_its_status(status, headers, wait):
     raised = hooked(status, headers)
     with pytest.raises(Unavailable) as err:
         client(raised).get_show(1)
     assert (err.value.status, err.value.retry_after, err.value.response) == (status, wait, raised.response)
+
+
+def test_a_redirect_that_does_not_end_keeps_its_status():
+    with pytest.raises(Unavailable) as err:
+        client(hooked(302, kind=requests.TooManyRedirects)).get_show(1)
+    assert isinstance(err.value, requests.TooManyRedirects) and err.value.status == 302
+
+
+@pytest.mark.parametrize("status, headers, kind", [
+    (401, None, errors.AccessDenied), (403, None, errors.AccessDenied), (404, None, errors.NotFound),
+    (403, {"Content-Type": "text/html"}, Unavailable),
+])
+def test_an_error_of_a_hook_has_the_class_of_its_status(status, headers, kind):
+    raised = hooked(status, headers)
+    with pytest.raises(kind) as err:
+        client(raised).get_show(1)
+    assert type(err.value).__name__ == kind.__name__ and isinstance(err.value, requests.HTTPError)
+    assert isinstance(err.value, Unavailable)  # a hook error was caught as this
+    for other in (pickle.loads(pickle.dumps(err.value)), copy.deepcopy(err.value)):
+        assert type(other) is type(err.value)
+    assert (err.value.status, err.value.response) == (status, raised.response)
+
+
+def test_a_404_of_a_hook_with_a_block_page_is_unavailable():
+    response = reply(404, raw=b"<html>", headers={"Content-Type": "text/html"})
+    with pytest.raises(Unavailable):
+        client(requests.HTTPError("no", response=response)).get_show(1)
 
 
 @pytest.mark.parametrize("error", [requests.exceptions.InvalidURL, requests.exceptions.InvalidHeader])
