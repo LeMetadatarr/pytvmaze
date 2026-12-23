@@ -5,7 +5,7 @@ from typing import List, Optional
 import requests
 
 from .version import __version__
-from .errors import UnreadableReply, json_of, refused, request_failed
+from .errors import UnreadableReply, is_missing, json_of, refused, request_failed
 from .transport import MAX_RETRY_WAIT, make_session, retry_after_seconds
 
 # Canonical user-agent string for this client. Keeping this in one place
@@ -44,7 +44,7 @@ class TVmazeClient:
         self._session.headers["Accept"] = "application/json"
 
     def _get(self, path: str, *, expected: type, **params):
-        """The JSON of *path*, or ``None`` for HTTP 404.
+        """The JSON of *path*, or ``None`` when TVmaze answers that it has no such item.
 
         A 429 is tried again after ``Retry-After``, or after 1, 2 and 4
         seconds without it. A wait of more than 60 seconds raises at once.
@@ -61,7 +61,7 @@ class TVmazeClient:
             if r.status_code != 429 or attempt == _ATTEMPTS or wait > MAX_RETRY_WAIT:
                 break
             time.sleep(wait)
-        if r.status_code == 404:
+        if r.status_code == 404 and is_missing(r):
             return None
         if not r.ok:
             raise refused(f"GET {path}", r)

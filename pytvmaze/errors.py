@@ -74,6 +74,15 @@ def refused(what: str, response: requests.Response) -> Unavailable:
         retry_after=retry_after_seconds(response) if status in (429, 503) else None)
 
 
+def is_missing(response: requests.Response) -> bool:
+    """Whether a 404 is the answer of TVmaze that the item does not exist, and
+    not a block page or the error of another server."""
+    try:
+        return response.json()["status"] == 404
+    except (KeyError, TypeError, ValueError, RecursionError):
+        return False
+
+
 def json_of(what: str, response: requests.Response):
     """The JSON of *response*, or :class:`UnreadableReply`."""
     try:
@@ -81,3 +90,5 @@ def json_of(what: str, response: requests.Response):
     except requests.JSONDecodeError as exc:
         raise also(UnreadableReply, requests.JSONDecodeError)(
             f"{what}: not JSON", exc.doc, exc.pos, response=response) from exc
+    except (ValueError, RecursionError) as exc:  # a number or a depth over Python's limit
+        raise UnreadableReply(f"{what}: {exc}") from exc

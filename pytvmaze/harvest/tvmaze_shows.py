@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Optional
 import requests
 from harvestkit.engine import PaginatedJSONSource, register, run_cli
 
-from pytvmaze.errors import UnreadableReply, json_of, refused, request_failed
+from pytvmaze.errors import UnreadableReply, is_missing, json_of, refused, request_failed
 from pytvmaze.transport import MAX_RETRY_WAIT, retry_after_seconds
 
 BASE_URL = "https://api.tvmaze.com/shows"
@@ -98,7 +98,7 @@ class TVMazeShowsSource(PaginatedJSONSource):
                         self.name, page, attempt, self.max_retries, wait)
             time.sleep(wait)
 
-        if resp.status_code == 404:
+        if resp.status_code == 404 and is_missing(resp):
             return [], None
         if not resp.ok:
             raise refused(what, resp)
