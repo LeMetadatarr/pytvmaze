@@ -166,3 +166,24 @@ def test_a_search_skips_a_hit_with_a_null_show(caplog):
     c = client(reply(body=[{"show": None}, {"show": {"id": 1, "name": "A"}}]))
     assert [show.id for show in c.search_shows("x")] == [1]
     assert "without 'show'" in caplog.text
+
+
+PAST = "Wed, 31 Dec 2025 23:59:00 GMT"
+
+
+def test_a_past_retry_after_date_keeps_the_normal_pause(waits, monkeypatch):
+    monkeypatch.setattr("time.time", lambda: NOW)
+    late = reply(429, headers={"Retry-After": PAST})
+    assert client(late, late, reply(body={"id": 1, "name": "A"})).get_show(1).name == "A"
+    src = TVMazeShowsSource(delay=0)
+    src._session = Session(late, late, reply(body=[{"id": 1}]))
+    assert src.fetch(0)[1] == 1
+    assert waits == [1, 2, 1, 2]
+
+
+def test_the_limit_is_not_for_the_own_pause_of_the_harvester(waits):
+    src = TVMazeShowsSource(delay=0)
+    src.max_retries = 9
+    src._session = Session(*[reply(429)] * 8, reply(body=[{"id": 1}]))
+    assert src.fetch(0)[1] == 1
+    assert waits == [1, 2, 4, 8, 16, 32, 64, 128]
