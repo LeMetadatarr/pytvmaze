@@ -85,7 +85,7 @@ The exception of `requests`, of the JSON parser or of the model is the `__cause_
 
 ## Rate limit
 
-TVmaze [allows at least 20 calls every 10 seconds](https://www.tvmaze.com/api#rate-limiting) for each IP address. The client does not space its calls. After an HTTP 429 it waits for `Retry-After` (1, 2 and 4 seconds if absent) and sends the request again, 4 attempts in total. Then it raises `Unavailable`. `Retry-After` can be a number of seconds or a date. If it asks for more than 60 seconds, the client raises `Unavailable` at once, and `retry_after` holds the seconds. This call sets 0.5 seconds between calls for all clients of the process:
+TVmaze [allows at least 20 calls every 10 seconds](https://www.tvmaze.com/api#rate-limiting) for each IP address. The client does not space its calls. After an HTTP 429 it waits for `Retry-After` (1, 2 and 4 seconds if absent) and sends the request again, 4 attempts in total. Then it raises `Unavailable`. `Retry-After` can be a number of seconds or a date. A value of 0, or a date in the past, counts as absent. If it asks for more than 60 seconds, the client raises `Unavailable` at once, and `retry_after` holds the seconds. This call sets 0.5 seconds between calls for all clients of the process:
 
 ```python
 from pytvmaze.transport import make_session

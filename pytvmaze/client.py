@@ -55,7 +55,7 @@ class TVmazeClient:
                 raise Unavailable(f"GET {path}: {type(exc).__name__}") from exc
             retry_after = (retry_after_seconds(r)
                            if r.status_code in (429, 503) else None)
-            wait = 2 ** (attempt - 1) if retry_after is None else retry_after
+            wait = retry_after or 2 ** (attempt - 1)  # 0: a date in the past
             if r.status_code != 429 or attempt == _ATTEMPTS or wait > MAX_RETRY_WAIT:
                 break
             time.sleep(wait)

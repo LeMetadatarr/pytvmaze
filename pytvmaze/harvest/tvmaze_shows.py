@@ -84,8 +84,8 @@ class TVMazeShowsSource(PaginatedJSONSource):
             if resp.status_code != 429 or attempt == self.max_retries:
                 break
             seconds = retry_after_seconds(resp)
-            wait = 2 ** (attempt - 1) if seconds is None else seconds
-            if wait > MAX_RETRY_WAIT:
+            wait = seconds or 2 ** (attempt - 1)  # 0: a date in the past
+            if seconds is not None and seconds > MAX_RETRY_WAIT:
                 break
             LOG.warning("[%s] page %d: HTTP 429 (attempt %d/%d), retrying in %.0fs",
                         self.name, page, attempt, self.max_retries, wait)
