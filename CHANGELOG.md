@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.5a2](https://github.com/LeMetadatarr/pytvmaze/tree/1.0.5a2) (2026-12-23)
+
+[Full Changelog](https://github.com/LeMetadatarr/pytvmaze/compare/1.0.5a1...1.0.5a2)
+
+**Merged pull requests:**
+
+- test: check the client contract with the harvestkit test kit [\#16](https://github.com/LeMetadatarr/pytvmaze/pull/16) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.5a1](https://github.com/LeMetadatarr/pytvmaze/tree/1.0.5a1) (2026-12-23)
 
 [Full Changelog](https://github.com/LeMetadatarr/pytvmaze/compare/1.0.4a1...1.0.5a1)
