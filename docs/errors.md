@@ -31,7 +31,7 @@ The first error of `requests` or of the JSON parser is the `__cause__`.
 from pytvmaze import NotFound, TVmazeClient, TVmazeError, Unavailable
 
 try:
-    show = TVmazeClient(timeout=5).get_show(1)
+    show = TVmazeClient(timeout=5).singlesearch("under the dome")
 except Unavailable as exc:
     print("no answer:", exc.status, exc.retry_after)
 except TVmazeError as exc:
