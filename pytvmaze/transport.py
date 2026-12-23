@@ -35,6 +35,7 @@ import logging
 import os
 import threading
 import time
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Callable, Dict, Optional
 from urllib.parse import urlsplit
@@ -54,6 +55,21 @@ BUILTIN_RATE_LIMITS: Dict[str, float] = {
     "api.discogs.com": 1.0,   # https://www.discogs.com/developers — 60 req/min authenticated
     "www.wikidata.org": 0.5,  # https://www.wikidata.org/wiki/Wikidata:Data_access — courteous 2 req/s
 }
+
+
+MAX_RETRY_WAIT = 60.0  # a longer Retry-After is left to the caller
+
+
+def retry_after_seconds(response: requests.Response) -> Optional[float]:
+    """The seconds that ``Retry-After`` asks for, given as a number or a date."""
+    header = response.headers.get("Retry-After", "")
+    if header.isdigit():
+        return float(header)
+    try:
+        when = parsedate_to_datetime(header)
+    except ValueError:
+        return None
+    return max(0.0, when.timestamp() - time.time())
 
 
 # ---------------------------------------------------------------------------
